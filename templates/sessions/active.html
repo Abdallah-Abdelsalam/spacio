@@ -1,0 +1,91 @@
+{% extends "base.html" %}{% load humanize i18n %}
+{% block page_title %}{% trans "Active sessions" %}{% endblock %}
+{% block content %}
+<h2>{% trans "Active sessions" %}</h2>
+
+<div class="customer-grid">
+{% for s in sessions %}
+  <article class="card session-card"
+           data-session-id="{{ s.id }}"
+           data-check-in="{{ s.check_in.isoformat|default:'' }}">
+    <header style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+      <div>
+        <h4 style="margin:0;">{{ s.customer.full_name }}</h4>
+        <p class="muted" style="margin:4px 0 0; font-size:12px;">
+          {{ s.room.name }} · {{ s.reference }}
+        </p>
+      </div>
+      <span class="badge bg-success">{% trans "Active" %}</span>
+    </header>
+
+    <div>
+      <div class="timer" data-timer>00:00:00</div>
+      <p class="muted tabular" style="margin:4px 0 0;">
+        {% trans "Est. bill" %}:
+        <span data-estimate>{{ s.estimated_total|default:"0"|floatformat:2 }}</span> EGP
+      </p>
+    </div>
+
+    <form method="post" action="{% url 'attendance:check_out' s.id %}" style="margin:0;">
+      {% csrf_token %}
+      <button class="btn btn-danger" style="width:100%;">{% trans "Check-out" %}</button>
+    </form>
+  </article>
+{% empty %}
+  <div class="card" style="padding:32px; text-align:center; grid-column:1/-1;">
+    <h4 style="margin:0 0 4px;">{% trans "No active sessions." %}</h4>
+    <p class="muted" style="margin:0;">
+      {% trans "Customers will appear here once they've been checked in." %}
+    </p>
+  </div>
+{% endfor %}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.session-card[data-check-in]').forEach(function (card) {
+    const timerEl = card.querySelector('.timer');
+    if (!timerEl) return;
+
+    const raw = (card.getAttribute('data-check-in') || '').trim();
+    // Bad value: empty, "None", "null", or the string "1970-01-01T00:00:00"
+    if (!raw || raw === 'None' || raw === 'null') {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+
+    const checkIn = new Date(raw);
+    if (isNaN(checkIn.getTime())) {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+
+    // Sanity: if check_in is in the future or more than 24 hours old, show 00:00:00
+    // and re-check every few seconds (in case the session only just started).
+    const checkInYear = checkIn.getFullYear();
+    if (checkInYear < 2020) {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+      let diff = Math.floor((now.getTime() - checkIn.getTime()) / 1000);
+      if (diff < 0) diff = 0;          // future-anchored: hold at 00:00:00
+      // Cap at 24h — anything more indicates broken data
+      if (diff > 24 * 3600) diff = 0;
+
+      const h = Math.floor(diff / 3600);
+      const m = Math.floor((diff % 3600) / 60);
+      const s = diff % 60;
+      timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+
+    tick();
+    setInterval(tick, 1000);
+  });
+});
+</script>
+{% endblock %}

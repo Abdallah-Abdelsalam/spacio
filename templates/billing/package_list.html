@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Subscription packages" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Subscription packages" %}</h2>
+  <a href="{% url 'billing:package_create' %}" class="btn btn-primary">{% trans "New package" %}</a>
+</div>
+
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Name" %}</th>
+        <th>{% trans "Hours" %}</th>
+        <th>{% trans "Price (EGP)" %}</th>
+        <th>{% trans "Per hour" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in packages %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td class="tabular">{{ p.hours|floatformat:0 }}h</td>
+        <td class="tabular">{{ p.price|floatformat:0 }} EGP</td>
+        <td class="tabular">{{ p.price|floatformat:0 }} / {{ p.hours|floatformat:0 }} = <strong>{{ p.price|floatformat:2 }}</strong> per hour</td>
+        <td>
+          {% if p.is_active %}<span class="badge bg-success">{% trans "Active" %}</span>
+          {% else %}<span class="badge bg-secondary">{% trans "Inactive" %}</span>{% endif %}
+        </td>
+        <td class="text-end">
+          <a href="{% url 'billing:package_edit' p.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+          <form method="post" action="{% url 'billing:package_toggle' p.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">
+              {% if p.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
+            </button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:24px;">{% trans "No packages yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

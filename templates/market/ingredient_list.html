@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Ingredients" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Ingredients (raw stock)" %}</h2>
+  <div style="display:flex; gap:8px;">
+    <a href="{% url 'market:products' %}" class="btn btn-outline-secondary">{% trans "Back to products" %}</a>
+    <a href="{% url 'market:ingredient_create' %}" class="btn btn-primary">{% trans "New ingredient" %}</a>
+  </div>
+</div>
+
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Name" %}</th>
+        <th>{% trans "Unit" %}</th>
+        <th>{% trans "Stock" %}</th>
+        <th>{% trans "Reorder at" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for ing in ingredients %}
+      <tr>
+        <td><strong>{{ ing.name }}</strong></td>
+        <td>{{ ing.get_unit_display }}</td>
+        <td class="tabular">{{ ing.stock_quantity }}</td>
+        <td class="tabular">{{ ing.reorder_threshold }}</td>
+        <td>
+          {% if not ing.is_active %}<span class="badge bg-secondary">{% trans "Inactive" %}</span>
+          {% elif ing.is_low %}<span class="badge bg-warning">{% trans "Low" %}</span>
+          {% else %}<span class="badge bg-success">{% trans "OK" %}</span>{% endif %}
+        </td>
+        <td class="text-end">
+          <form method="post" action="{% url 'market:ingredient_restock' ing.pk %}" style="display:inline-flex; gap:4px; align-items:center;">{% csrf_token %}
+            <input name="amount" type="number" step="0.01" min="0.01" placeholder="+" class="form-control" style="width:80px; height:30px; padding:0 8px;">
+            <button class="btn btn-sm btn-outline-primary">{% trans "Restock" %}</button>
+          </form>
+          <a href="{% url 'market:ingredient_edit' ing.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:24px;">{% trans "No ingredients yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

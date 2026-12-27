@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load humanize i18n %}
+{% block page_title %}Sessions{% endblock %}
+{% block content %}
+<h2>Sessions</h2>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Ref" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Room" %}</th><th>In</th><th>Out</th><th class="text-end">{% trans "Total" %}</th><th class="text-end">{% trans "Status" %}</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td class="tabular">{{ s.reference }}</td>
+        <td><strong>{{ s.customer.full_name }}</strong></td>
+        <td class="muted">{{ s.room.name }}</td>
+        <td class="muted tabular">{{ s.check_in|date:"Y-m-d H:i" }}</td>
+        <td class="muted tabular">{{ s.check_out|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="text-end tabular">{{ s.total_amount|floatformat:2 }} EGP</td>
+        <td class="text-end">
+          {% if s.status == 'active' %}<span class="badge bg-success">{% trans "Active" %}</span>
+          {% else %}<span class="badge bg-secondary">{% trans "Completed" %}</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:32px;">{% trans "No sessions yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

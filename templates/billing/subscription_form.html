@@ -1,0 +1,156 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "New subscription" %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('customer_search');
+  const select = document.getElementById('customer_id');
+  const emptyNote = document.getElementById('customer_search_empty');
+  if (!input || !select) return;  // No search UI on this render (e.g. customer-specific view)
+
+  const allOptions = Array.from(select.options);
+  const lookup = new Map();
+  allOptions.forEach(function (opt) {
+    if (!opt.value) return;
+    const name = (opt.dataset.name || opt.textContent || '').toLowerCase();
+    const phone = (opt.dataset.phone || '').toLowerCase();
+    lookup.set(opt, {
+      name: name,
+      phone: phone,
+      phoneDigits: phone.replace(/\D/g, ''),
+    });
+  });
+
+  function applyFilter() {
+    const q = (input.value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
+    let visible = 0;
+
+    allOptions.forEach(function (opt) {
+      if (!opt.value) {
+        opt.hidden = false;
+        opt.style.display = '';
+        return;
+      }
+      const data = lookup.get(opt) || { name: '', phone: '', phoneDigits: '' };
+      let match = false;
+      if (!q) {
+        match = true;
+      } else {
+        if (data.name.includes(q)) match = true;
+        if (!match && data.phone.includes(q)) match = true;
+        if (!match && qDigits && data.phoneDigits.includes(qDigits)) match = true;
+      }
+      opt.hidden = !match;
+      opt.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+
+    if (emptyNote) {
+      emptyNote.style.display = (visible === 0 && q.length > 0) ? 'block' : 'none';
+    }
+
+    if (select.value) {
+      const current = select.querySelector('option[value="' + select.value + '"]');
+      if (current && current.hidden) {
+        select.value = '';
+      }
+    }
+  }
+
+  input.addEventListener('input', applyFilter);
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = allOptions.find(function (o) { return o.value && !o.hidden; });
+      if (first) {
+        select.value = first.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        select.focus();
+      }
+    }
+  });
+
+  try { input.focus(); } catch (e) {}
+});
+</script>
+
+{% endblock %}
+{% block content %}
+
+{% if customer %}
+  <h2>{% trans "Subscribe" %} {{ customer.full_name }}</h2>
+  <p class="muted" style="margin-bottom:20px;">{{ customer.phone }}</p>
+{% else %}
+  <h2>{% trans "New customer subscription" %}</h2>
+  <p class="muted" style="margin-bottom:20px;">{% trans "Pick a customer and a package." %}</p>
+{% endif %}
+
+<form method="post" class="card" style="padding:24px; max-width:640px;">
+  {% csrf_token %}
+
+  {% if not customer %}
+    <div style="margin-bottom:16px;">
+      <label class="form-label" for="customer_id">{% trans "Customer" %}</label>
+
+      <div style="position:relative; margin-bottom:8px;">
+        <input type="search"
+               id="customer_search"
+               placeholder="{% trans 'Search by name or phone number…' %}"
+               class="form-control"
+               autocomplete="off"
+               aria-controls="customer_id"
+               style="padding-right:36px;">
+        <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--on-surface-muted); pointer-events:none; font-size:14px;" aria-hidden="true">
+          🔍
+        </span>
+      </div>
+
+      <select id="customer_id" name="customer_id" class="form-select" required size="8"
+              style="height:auto; padding:6px;">
+        <option value="">{% trans "— Select a customer —" %}</option>
+        {% for c in customers %}
+          <option value="{{ c.pk }}"
+                  data-name="{{ c.full_name|lower }}"
+                  data-phone="{{ c.phone|lower }}"
+                  {% if selected_customer_id|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>
+            {{ c.full_name }} — {{ c.phone }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <div id="customer_search_empty"
+           class="form-text"
+           style="display:none; color:var(--danger-text); font-weight:600; margin-top:6px;">
+        {% trans "No customers with these credentials." %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Package" %}</label>
+    <select name="package_id" class="form-select" required>
+      <option value="">{% trans "— Select a package —" %}</option>
+      {% for p in packages %}
+        <option value="{{ p.pk }}"
+                {% if selected_package_id|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>
+          {{ p.name }} — {{ p.hours|floatformat:0 }}h / {{ p.price|floatformat:0 }} EGP
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <p class="muted" style="font-size:13px;">
+    {% trans "The subscription lasts 30 days from today. Any active subscription for this customer will be cancelled." %}
+  </p>
+
+  <div style="display:flex; gap:8px; margin-top:16px;">
+    <button class="btn btn-primary">{% trans "Create subscription" %}</button>
+    {% if customer %}
+      <a href="{% url 'customers:detail' customer.pk %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+    {% else %}
+      <a href="{% url 'billing:subscriptions' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+    {% endif %}
+  </div>
+</form>
+{% endblock %}

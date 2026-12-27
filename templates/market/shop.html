@@ -1,0 +1,442 @@
+{% load humanize i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{% trans "Market" %} — Spacio.</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'primary': '#1F6FEB', 'primary-hover': '#1A5FD0', 'on-primary': '#FFFFFF',
+          'primary-tint': '#EFF6FF', 'violet': '#6D28D9',
+          'coral': '#FF6B6B', 'coral-tint': '#FFF1F2', 'coral-text': '#BE123C',
+          'amber': '#F59E0B', 'amber-tint': '#FFFBEB', 'amber-text': '#B45309',
+          'success': '#047857', 'on-success': '#FFFFFF', 'success-tint': '#ECFDF5', 'success-text': '#047857',
+          'danger': '#DC2626', 'on-danger': '#FFFFFF', 'danger-tint': '#FEF2F2', 'danger-text': '#B91C1C',
+          'canvas': '#FAFAF8', 'surface': '#FFFFFF', 'surface-hover': '#F5F5F2',
+          'on-surface': '#0B1220', 'on-surface-muted': '#64748B',
+          'sidebar': '#0B1220', 'sidebar-end': '#0F1A2E',
+          'on-sidebar': '#F8FAFC', 'on-sidebar-muted': '#94A3B8', 'border': '#E5E7EB',
+        },
+        borderRadius: { 'sm': '8px', 'DEFAULT': '12px', 'md': '16px', 'lg': '24px', 'full': '9999px' },
+        spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'lg': '16px', 'xl': '24px', '2xl': '32px', '3xl': '48px' },
+        fontSize: {
+          'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+          'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+          'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+          'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .bg-navy-header { background: linear-gradient(135deg, #0B1220 0%, #0F1A2E 100%); }
+    .prod-navy-1 {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+                        linear-gradient(135deg, #0B1220 0%, #1A4FA8 100%);
+      background-size: 12px 12px, 100% 100%;
+    }
+    .prod-navy-2 {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+                        linear-gradient(135deg, #152544 0%, #1F6FEB 100%);
+      background-size: 12px 12px, 100% 100%;
+    }
+    .prod-navy-3 {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+                        linear-gradient(135deg, #0F1A2E 0%, #1D4ED8 100%);
+      background-size: 12px 12px, 100% 100%;
+    }
+    .hero-empty-grad { background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 100%); }
+    .shadow-soft { box-shadow: 0 4px 20px rgba(11, 18, 32, 0.06); }
+    .shadow-tabbar { box-shadow: 0 -6px 24px rgba(11, 18, 32, 0.08); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .bg-sidebar-grad { background: linear-gradient(180deg, #0B1220 0%, #0F1A2E 100%); }
+    .nav-pill-active { background: linear-gradient(135deg, #1F6FEB 0%, #6D28D9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 12px rgba(31,111,235,0.25); }
+    img { max-width: 100%; }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased pb-28 lg:pb-0 overflow-x-hidden">
+
+<div class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-sidebar-grad text-on-sidebar min-h-screen">
+    <div class="flex flex-col">
+      <div class="p-xl flex items-center justify-between border-b border-white/10">
+        <span class="font-headline text-headline-lg text-on-sidebar tracking-tight flex items-baseline">
+          Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5"></span>
+        </span>
+        <form method="post" action="{% url 'set_language' %}" style="margin:0;">
+          {% csrf_token %}
+          {% get_current_language as CL %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="{% if CL == 'ar' %}en{% else %}ar{% endif %}"
+                  class="px-sm py-xs rounded-full bg-white/10 hover:bg-white/20 text-label-sm font-label text-on-sidebar transition-colors">
+            {% if CL == 'ar' %}EN{% else %}ع{% endif %}
+          </button>
+        </form>
+      </div>
+      <nav class="flex flex-col gap-sm p-lg">
+        <a href="{% url 'portal:home' %}" class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 text-body-md font-label">
+          <i data-lucide="timer" class="w-5 h-5"></i><span>{% trans "My session" %}</span>
+        </a>
+        <a href="{% url 'portal:rooms' %}" class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 text-body-md font-label">
+          <i data-lucide="door-open" class="w-5 h-5"></i><span>{% trans "Request a room" %}</span>
+        </a>
+        <a href="{% url 'market_portal:shop' %}" aria-current="page" class="flex items-center gap-md px-lg py-md rounded-full nav-pill-active text-on-primary text-label-lg font-label">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i><span>{% trans "Market" %}</span>
+        </a>
+      </nav>
+    </div>
+    <div class="p-lg border-t border-white/10 flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-md min-w-0">
+        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-label-sm font-label text-on-primary shrink-0">
+          {{ customer_profile.full_name|slice:":2"|upper|default:"U" }}
+        </div>
+        <span class="text-body-md font-label text-on-sidebar truncate">{{ customer_profile.full_name|default:user.username }}</span>
+      </div>
+      <form method="post" action="{% url 'portal:logout' %}" style="margin:0;">{% csrf_token %}
+        <button type="submit" class="px-md py-xs rounded border border-white/20 hover:bg-white/10 text-body-sm font-label text-on-sidebar">
+          {% trans "Logout" %}
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MAIN COLUMN -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- MOBILE TOP BAR (navy) -->
+    <header class="lg:hidden h-14 bg-navy-header text-on-sidebar px-lg flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
+      <span class="font-headline text-headline-md text-on-sidebar tracking-tight flex items-baseline">
+        Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5"></span>
+      </span>
+      <div class="flex items-center gap-sm">
+        <form method="post" action="{% url 'set_language' %}" style="margin:0;">
+          {% csrf_token %}
+          {% get_current_language as CL %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="{% if CL == 'ar' %}en{% else %}ar{% endif %}"
+                  class="px-md py-xs rounded-full bg-white/10 hover:bg-white/20 text-label-sm font-label text-on-sidebar transition-colors">
+            {% if CL == 'ar' %}EN{% else %}ع{% endif %}
+          </button>
+        </form>
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-label-sm font-label text-on-primary">
+          {{ customer_profile.full_name|slice:":2"|upper|default:"U" }}
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-lg pt-lg pb-xl lg:px-xl lg:py-2xl lg:max-w-6xl lg:w-full lg:mx-auto flex flex-col gap-lg lg:gap-2xl">
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-{{ m.tags|default:'info' }}" style="padding:12px 16px; border-radius:8px; border:1px solid #BFDBFE; background:#EFF6FF; color:#1E40AF; font-size:14px;">
+            {{ m }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- HERO CONTEXT -->
+      <div class="flex flex-col gap-sm">
+        <h1 class="font-display text-display-lg text-on-surface">{% trans "Market" %}</h1>
+        <p class="text-body-md text-on-surface-muted">
+          {% trans "Order fresh coffee and snacks — we'll bring them straight to your room." %}
+        </p>
+      </div>
+
+      <!-- PENDING ORDERS SECTION (live) -->
+      {% if my_pending %}
+      <section id="pending-section" class="flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">{% trans "Pending orders" %}</h2>
+          <span class="px-sm py-xs rounded-full bg-amber-tint text-amber-text text-label-sm font-label">
+            {{ my_pending|length }} {% trans "active" %}
+          </span>
+        </div>
+        <div class="flex gap-md overflow-x-auto no-scrollbar pb-xs">
+          {% for o in my_pending %}
+          <article class="min-w-[296px] bg-surface border border-border border-l-4 border-l-amber rounded-md p-md shadow-soft flex items-center justify-between gap-sm shrink-0">
+            <div class="min-w-0">
+              <div class="flex items-center gap-xs">
+                <span class="font-label text-label-sm text-amber-text uppercase">{{ o.reference }}</span>
+                <span class="text-body-sm text-on-surface-muted tabular-nums">· {{ o.created_at|date:"H:i" }}</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface truncate mt-xs">
+                {% for l in o.lines.all %}{{ l.quantity }} × {{ l.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              </p>
+              <p class="text-body-sm font-label text-primary-hover tabular-nums mt-xs">{{ o.total_amount }} EGP</p>
+            </div>
+            <form method="post" action="{% url 'market_portal:cancel_order' o.pk %}" style="margin:0;">{% csrf_token %}
+              <button type="submit" class="min-h-[36px] px-md py-xs rounded-sm border border-border hover:bg-surface-hover text-body-sm font-label text-on-surface shrink-0">
+                {% trans "Cancel" %}
+              </button>
+            </form>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+
+      <!-- PRODUCTS -->
+      {% if products %}
+      <!-- Filter chips (live — based on product stock) -->
+      <div class="flex items-center gap-sm overflow-x-auto no-scrollbar pb-xs" role="group" aria-label="Filter menu">
+        <button type="button" onclick="filterMenu('all')" id="cat-all"
+                class="shrink-0 min-h-[36px] px-lg py-xs rounded-full text-label-sm font-label bg-sidebar text-on-sidebar transition-colors">
+          {% trans "All items" %} ({{ products|length }})
+        </button>
+        <button type="button" onclick="filterMenu('in-stock')" id="cat-instock"
+                class="shrink-0 min-h-[36px] px-lg py-xs rounded-full text-label-sm font-label bg-surface border border-border text-on-surface-muted transition-colors">
+          {% trans "In stock" %}
+        </button>
+      </div>
+
+      <section class="flex flex-col gap-md lg:grid lg:grid-cols-2 lg:gap-lg">
+        {% for p in products %}
+          {% cycle 'prod-navy-1' 'prod-navy-2' 'prod-navy-3' as prodgrad silent %}
+          <article
+            data-category="in-stock"
+            data-product-id="{{ p.id }}"
+            data-product-name="{{ p.name }}"
+            data-product-price="{{ p.sell_price }}"
+            data-product-stock="{{ p.stock_qty }}"
+            {% if p.has_image %}data-product-image="{{ p.image.url }}"{% endif %}
+            class="menu-card bg-surface border border-border rounded-md p-md shadow-soft flex items-center gap-md">
+            <div class="w-20 h-20 shrink-0 rounded {{ prodgrad }} flex flex-col items-center justify-center text-on-primary overflow-hidden">
+              {% if p.has_image %}
+                <img src="{{ p.image.url }}" alt="{{ p.name }}" class="w-full h-full object-cover">
+              {% else %}
+                <i data-lucide="package" class="w-6 h-6" aria-hidden="true"></i>
+                <span class="text-label-sm font-label mt-xs">{{ p.name|slice:":3"|upper }}</span>
+              {% endif %}
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="font-title text-title-md text-on-surface truncate">{{ p.name }}</h3>
+              {% if p.description %}
+                <p class="text-body-sm text-on-surface-muted line-clamp-2 mt-xs">{{ p.description }}</p>
+              {% endif %}
+              <div class="flex items-center gap-sm mt-sm">
+                <span class="font-headline text-title-md text-on-surface tabular-nums">{{ p.sell_price }} EGP</span>
+                <span class="px-sm py-xs rounded-full bg-success-tint text-success-text font-label text-label-sm">
+                  {{ p.stock_qty }} {% trans "left" %}
+                </span>
+              </div>
+            </div>
+            <button type="button"
+                    onclick="openSheet(this)"
+                    class="shrink-0 min-h-[44px] px-lg py-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg active:scale-95 transition-transform">
+              {% trans "Buy" %}
+            </button>
+          </article>
+        {% endfor %}
+      </section>
+      {% else %}
+      <!-- EMPTY STATE -->
+      <section class="hero-empty-grad border border-border rounded-md p-2xl text-center flex flex-col items-center gap-md">
+        <div class="w-14 h-14 rounded-full bg-primary-tint flex items-center justify-center text-primary-hover">
+          <i data-lucide="shopping-bag" class="w-6 h-6" aria-hidden="true"></i>
+        </div>
+        <h2 class="font-headline text-headline-md text-on-surface">{% trans "Market is restocking" %}</h2>
+        <p class="text-body-md text-on-surface-muted">{% trans "Fresh snacks and drinks will be available shortly." %}</p>
+        <a href="{% url 'portal:home' %}"
+           class="w-full lg:w-auto min-h-[44px] lg:min-h-0 lg:px-2xl lg:py-md rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center">
+          {% trans "Back to my session" %}
+        </a>
+      </section>
+      {% endif %}
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- BUY SHEET / MODAL — real POST form                          -->
+<!-- ============================================================ -->
+<div id="m-sheet" class="hidden fixed inset-0 z-50 bg-sidebar/60 backdrop-blur-sm items-end lg:items-center justify-center" role="dialog" aria-modal="true">
+  <form method="post" action="{% url 'market_portal:place_order' %}"
+        class="w-full max-w-[440px] lg:max-w-md bg-surface rounded-t-lg lg:rounded-md p-xl flex flex-col items-center text-center gap-md shadow-tabbar">
+    {% csrf_token %}
+    <div class="w-10 h-1 rounded-full bg-border lg:hidden"></div>
+
+    <div id="sheet-thumb" class="w-16 h-16 rounded-md prod-navy-1 flex items-center justify-center text-on-primary overflow-hidden">
+      <i id="sheet-icon" data-lucide="package" class="w-7 h-7"></i>
+      <img id="sheet-image" src="" alt="" style="display:none; width:100%; height:100%; object-fit:cover;">
+    </div>
+
+    <div>
+      <h2 id="sheet-title" class="font-headline text-headline-lg text-on-surface">—</h2>
+      <p id="sheet-unit" class="text-body-md text-on-surface-muted tabular-nums mt-xs">—</p>
+    </div>
+
+    <!-- 44px touch stepper -->
+    <div class="inline-flex items-center gap-lg px-md py-xs rounded-full border border-border bg-canvas">
+      <button type="button" onclick="stepQty(-1)" class="w-11 h-11 rounded-full hover:bg-surface font-headline text-headline-md text-on-surface">−</button>
+      <span id="sheet-qty" class="font-headline text-headline-md text-on-surface tabular-nums w-6">1</span>
+      <button type="button" onclick="stepQty(1)" class="w-11 h-11 rounded-full hover:bg-surface font-headline text-headline-md text-on-surface">+</button>
+    </div>
+
+    <!-- Optional note for the admin -->
+    <div class="w-full">
+      <label class="text-body-sm font-label text-on-surface-muted text-left block mb-xs">
+        {% trans "Note for the admin" %} <span style="font-weight: 400;">({% trans "optional" %})</span>
+      </label>
+      <input type="text"
+             name="note"
+             id="sheet-note"
+             maxlength="200"
+             placeholder="{% trans 'e.g. 3 tea spoons of sugar, no ice' %}"
+             class="w-full min-h-[44px] rounded-sm border-border bg-canvas text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
+    </div>
+
+    <div id="sheet-total" class="font-display text-display-lg text-primary-hover tabular-nums">0.00 EGP</div>
+
+    <div class="w-full flex flex-col gap-sm">
+      <button type="submit" class="w-full min-h-[48px] rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">
+        {% trans "Confirm order" %}
+      </button>
+      <button type="button" onclick="closeSheet()" class="w-full min-h-[44px] rounded border border-border text-on-surface font-label text-label-lg">
+        {% trans "Cancel" %}
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- ============================================================ -->
+<!-- MOBILE BOTTOM TABS                                          -->
+<!-- ============================================================ -->
+<nav aria-label="Bottom tabs" class="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-surface/95 backdrop-blur-md border-t border-border shadow-tabbar grid grid-cols-3 items-center z-30">
+  <a href="{% url 'portal:home' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="timer" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Session" %}</span>
+  </a>
+  <a href="{% url 'portal:rooms' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="door-open" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Rooms" %}</span>
+  </a>
+  <a href="{% url 'market_portal:shop' %}" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary-hover min-h-[44px]">
+    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Market" %}</span>
+    <span class="w-4 h-1 rounded-full bg-primary"></span>
+  </a>
+</nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+});
+
+let unitPrice = 0, qty = 1, currentProductId = null, maxStock = 1;
+const form = document.querySelector('#m-sheet form');
+
+function clearQtyField() {
+  form.querySelectorAll('input[name^="qty_"]').forEach(el => el.remove());
+}
+
+function updateTotal() {
+  document.getElementById('sheet-total').textContent = (unitPrice * qty).toFixed(2) + ' EGP';
+}
+
+function openSheet(btn) {
+  const card = btn.closest('.menu-card');
+  if (!card) return;
+
+  currentProductId = card.dataset.productId;
+  const name = card.dataset.productName;
+  unitPrice = parseFloat(card.dataset.productPrice);
+  maxStock = parseInt(card.dataset.productStock, 10) || 1;
+  const image = card.dataset.productImage || '';
+  qty = 1;
+
+  document.getElementById('sheet-title').textContent = name;
+  document.getElementById('sheet-unit').textContent = unitPrice.toFixed(2) + ' EGP each';
+  document.getElementById('sheet-qty').textContent = '1';
+
+  // Handle product image in sheet
+  const imgEl = document.getElementById('sheet-image');
+  const iconEl = document.getElementById('sheet-icon');
+  if (image) {
+    imgEl.src = image;
+    imgEl.style.display = 'block';
+    iconEl.style.display = 'none';
+  } else {
+    imgEl.style.display = 'none';
+    iconEl.style.display = '';
+  }
+
+  // Update thumb gradient for variety
+  const thumb = document.getElementById('sheet-thumb');
+  const grads = ['prod-navy-1', 'prod-navy-2', 'prod-navy-3'];
+  thumb.className = 'w-16 h-16 rounded-md flex items-center justify-center text-on-primary overflow-hidden ' +
+                    grads[(parseInt(currentProductId, 10) || 0) % grads.length];
+
+  // Add hidden qty_<id> field
+  clearQtyField();
+  const hidden = document.createElement('input');
+  hidden.type = 'hidden';
+  hidden.name = 'qty_' + currentProductId;
+  hidden.value = '1';
+  hidden.id = 'active-qty';
+  form.appendChild(hidden);
+
+  updateTotal();
+  document.getElementById('m-sheet').classList.remove('hidden');
+  document.getElementById('m-sheet').classList.add('flex');
+}
+
+function closeSheet() {
+  const modal = document.getElementById('m-sheet');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function stepQty(d) {
+  qty = Math.max(1, Math.min(maxStock, qty + d));
+  document.getElementById('sheet-qty').textContent = qty;
+  const activeQty = document.getElementById('active-qty');
+  if (activeQty) activeQty.value = qty;
+  updateTotal();
+}
+
+function filterMenu(cat) {
+  document.querySelectorAll('.menu-card').forEach(card => {
+    const match = cat === 'all' || card.dataset.category === cat;
+    card.classList.toggle('hidden', !match);
+  });
+  ['all', 'instock'].forEach(k => {
+    const btn = document.getElementById('cat-' + k);
+    if (!btn) return;
+    const active = k === cat;
+    btn.classList.toggle('bg-sidebar', active);
+    btn.classList.toggle('text-on-sidebar', active);
+    btn.classList.toggle('bg-surface', !active);
+    btn.classList.toggle('border', !active);
+    btn.classList.toggle('border-border', !active);
+    btn.classList.toggle('text-on-surface-muted', !active);
+  });
+}
+</script>
+<footer style="padding:24px 16px; text-align:center; font-size:11px; color:#64748B; letter-spacing:0.3px;">
+  Powered by <span style="font-weight:600; color:#1F6FEB;">Brandryze</span>
+</footer>
+</body>
+</html>

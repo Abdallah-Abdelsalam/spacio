@@ -1,0 +1,27 @@
+{% comment %} {% load i18n %}
+<header class="spacio-topbar">
+  <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+  <div class="topbar-actions">
+    {% get_current_language as CURRENT_LANG %}
+    <form method="post" action="{% url 'set_language' %}" style="margin:0; display:inline-flex; align-items:center; gap:4px;">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <select name="language" onchange="this.form.submit()"
+              style="height:30px; padding:0 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; background:var(--surface); color:var(--on-surface);">
+        <option value="en" {% if CURRENT_LANG == 'en' %}selected{% endif %}>English</option>
+        <option value="ar" {% if CURRENT_LANG == 'ar' %}selected{% endif %}>العربية</option>
+      </select>
+    </form>
+
+    {% if user.is_authenticated %}
+      {% if customer_profile %}
+        <span class="muted">{% trans "Customer portal" %}</span>
+      {% else %}
+        <span class="muted">{{ user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary">{% trans "Logout" %}</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</header> {% endcomment %}

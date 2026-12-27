@@ -1,0 +1,23 @@
+{% load i18n %}
+<aside class="spacio-sidebar">
+  <div>
+    <div class="brand">Spacio<span>.</span></div>
+    <nav aria-label="{% trans 'Customer navigation' %}">
+      <a href="{% url 'portal:home' %}" {% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'portal' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "My session" %}</span>
+      </a>
+      <a href="{% url 'portal:rooms' %}" {% if request.resolver_match.url_name == 'rooms' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Request a room" %}</span>
+      </a>
+      <a href="{% url 'market_portal:shop' %}" {% if request.resolver_match.namespace == 'market_portal' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Market" %}</span>
+      </a>
+    </nav>
+  </div>
+  <div class="sidebar-footer">
+    <span class="muted">{{ customer_profile.full_name|default:user.username }}</span>
+    <form method="post" action="{% url 'portal:logout' %}" style="margin:0;">{% csrf_token %}
+      <button class="btn btn-sm btn-outline-on-dark">{% trans "Logout" %}</button>
+    </form>
+  </div>
+</aside>

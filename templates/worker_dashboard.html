@@ -1,0 +1,130 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Worker dashboard" %}{% endblock %}
+{% block content %}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;">
+  <div>
+    <h2 style="margin:0;">{% trans "Front desk" %}</h2>
+    <p class="muted" style="margin:4px 0 0;">
+      {% trans "Your daily tasks: check-ins, pending requests, market orders." %}
+    </p>
+  </div>
+  <a href="{% url 'attendance:check_in' %}" class="btn btn-primary">
+    {% trans "Check-in customer" %} →
+  </a>
+</div>
+
+<!-- Quick stats -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Pending requests" %}</div>
+    <div class="kpi-value">{{ pending_requests_count }}<span class="kpi-unit">requests</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Pending orders" %}</div>
+    <div class="kpi-value">{{ pending_orders_count }}<span class="kpi-unit">orders</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Active sessions" %}</div>
+    <div class="kpi-value">{{ active_sessions_count }}<span class="kpi-unit">sessions</span></div>
+  </div>
+</div>
+
+<!-- Pending room requests -->
+<div class="card" style="padding:20px; margin-bottom:24px;">
+  <h3 style="margin:0 0 12px;">{% trans "Room requests waiting for approval" %}</h3>
+  {% if pending_requests %}
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      {% for r in pending_requests %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--canvas); border-radius:8px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>{{ r.customer.full_name }}</strong> → <strong>{{ r.room.name }}</strong>
+            <div class="muted" style="font-size:12px;">
+              {{ r.created_at|date:"H:i" }}{% if r.requested_start %} · {% trans "wants" %} {{ r.requested_start|date:"M d H:i" }}{% endif %}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <form method="post" action="{% url 'customers:request_approve' r.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-sm btn-success">{% trans "Approve & check-in" %}</button>
+            </form>
+            <form method="post" action="{% url 'customers:request_reject' r.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">{% trans "Reject" %}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin:0; text-align:center; padding:16px;">
+      {% trans "No pending room requests." %}
+    </p>
+  {% endif %}
+  <a href="{% url 'customers:requests' %}" class="btn btn-outline-secondary" style="margin-top:12px;">
+    {% trans "View all requests" %} →
+  </a>
+</div>
+
+<!-- Pending market orders -->
+<div class="card" style="padding:20px; margin-bottom:24px;">
+  <h3 style="margin:0 0 12px;">{% trans "Market orders to fulfill" %}</h3>
+  {% if pending_orders %}
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      {% for o in pending_orders %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--canvas); border-radius:8px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>{{ o.customer.full_name }}</strong> — {{ o.total_amount }} EGP
+            <div class="muted" style="font-size:12px;">
+              {% for l in o.lines.all %}{{ l.quantity }} × {{ l.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              {% if o.note %} · <strong>📝 {{ o.note }}</strong>{% endif %}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <form method="post" action="{% url 'market:order_fulfill' o.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-sm btn-success">{% trans "Fulfill" %}</button>
+            </form>
+            <form method="post" action="{% url 'market:order_reject' o.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-sm btn-outline-danger">{% trans "Reject" %}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin:0; text-align:center; padding:16px;">
+      {% trans "No pending orders." %}
+    </p>
+  {% endif %}
+  <a href="{% url 'market:orders' %}" class="btn btn-outline-secondary" style="margin-top:12px;">
+    {% trans "View order queue" %} →
+  </a>
+</div>
+
+<!-- Active sessions -->
+<div class="card" style="padding:20px;">
+  <h3 style="margin:0 0 12px;">{% trans "Active sessions" %}</h3>
+  {% if active_sessions %}
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      {% for s in active_sessions %}
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; background:var(--canvas); border-radius:8px; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong>{{ s.customer.full_name }}</strong> · {{ s.room.name }}
+            <div class="muted" style="font-size:12px;">
+              {{ s.reference }} · {% trans "started" %} {{ s.check_in|date:"H:i" }}
+            </div>
+          </div>
+          <form method="post" action="{% url 'attendance:check_out' s.id %}" style="margin:0;">{% csrf_token %}
+            <button class="btn btn-sm btn-danger">{% trans "Check-out" %}</button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="muted" style="margin:0; text-align:center; padding:16px;">
+      {% trans "No active sessions." %}
+    </p>
+  {% endif %}
+  <a href="{% url 'attendance:active' %}" class="btn btn-outline-secondary" style="margin-top:12px;">
+    {% trans "View active sessions" %} →
+  </a>
+</div>
+{% endblock %}

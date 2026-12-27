@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}Check-out{% endblock %}
+{% block content %}
+<section class="card" style="max-width:520px; padding:24px;">
+  <h3 style="margin-top:0;">Check-out {{ session.reference }}</h3>
+  <p><strong>{{ session.customer.full_name }}</strong> in <strong>{{ session.room.name }}</strong></p>
+  <p>Estimated: <strong>{{ estimate.total }} EGP</strong> · {{ estimate.billable_hours }} billable hour(s)</p>
+  <form method="post" style="display:flex; gap:8px; margin-top:16px;">{% csrf_token %}
+    <button class="btn btn-danger">{% trans "Confirm check-out" %}</button>
+    <a href="{% url 'attendance:active' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </form>
+</section>
+{% endblock %}

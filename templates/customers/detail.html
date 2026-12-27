@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% load humanize i18n %}
+{% block page_title %}{{ customer.full_name }}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:24px;">
+  <div>
+    <h2 style="margin:0;">{{ customer.full_name }}</h2>
+    <p class="muted" style="margin:4px 0 0;">{{ customer.phone }}{% if customer.email %} · {{ customer.email }}{% endif %}</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+  <a href="{% url 'customers:edit' customer.pk %}" class="btn btn-outline-secondary">{% trans "Edit" %}</a>
+  <form method="post" action="{% url 'customers:reset_code' customer.pk %}" style="margin:0;">{% csrf_token %}
+    <button class="btn btn-outline-primary">{% trans "Reset login code" %}</button>
+  </form>
+</div>
+</div>
+
+{# ---------- Portal login code ---------- #}
+<div class="card" style="padding:20px; margin-bottom:24px; border-left:4px solid var(--primary);">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div>
+      <div style="font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.4px; color:var(--on-surface-muted);">
+        {% trans "Portal login credentials" %}
+      </div>
+      <div style="margin-top:8px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <div>
+          <div style="font-size:11px; color:var(--on-surface-muted);">{% trans "Phone" %}</div>
+          <div style="font-size:16px; font-weight:600; font-family: monospace;">{{ customer.phone }}</div>
+        </div>
+        <div style="width:1px; height:32px; background:var(--border);"></div>
+        <div>
+          <div style="font-size:11px; color:var(--on-surface-muted);">{% trans "Login code" %}</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="login-code-value" style="font-size:20px; font-weight:700; font-family: monospace; letter-spacing:2px; color:var(--primary);">
+              {% if customer.login_code %}{{ customer.login_code }}{% else %}—{% endif %}
+            </span>
+            {% if customer.login_code %}
+              <button type="button"
+                      onclick="navigator.clipboard.writeText('{{ customer.login_code }}'); this.textContent='{% trans "Copied!" %}'; setTimeout(() => this.textContent='{% trans "Copy" %}', 1200);"
+                      class="btn btn-sm btn-outline-secondary"
+                      style="font-size:11px; height:26px; padding:0 8px;">
+                {% trans "Copy" %}
+              </button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" action="{% url 'customers:reset_code' customer.pk %}" style="margin:0;">{% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-primary">
+        {% trans "Regenerate code" %}
+      </button>
+    </form>
+  </div>
+  <p style="margin:12px 0 0; font-size:12px; color:var(--on-surface-muted);">
+    {% trans "Give this code to the customer along with their phone number. Regenerating invalidates the old code." %}
+  </p>
+</div>
+
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card kpi"><div class="kpi-label">Total hours</div><div class="kpi-value">{{ customer.total_hours }}</div></div>
+  <div class="card kpi"><div class="kpi-label">Total spent</div><div class="kpi-value">{{ customer.total_spent|floatformat:2 }}<span class="kpi-unit">EGP</span></div></div>
+  <div class="card kpi"><div class="kpi-label">Sessions</div><div class="kpi-value">{{ sessions|length }}</div></div>
+</div>
+
+<h4 style="margin:24px 0 12px;">Sessions</h4>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Ref" %}</th><th>{% trans "Room" %}</th><th>In</th><th>Out</th><th>Min</th><th class="text-end">{% trans "Total" %}</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td class="tabular">{{ s.reference }}</td>
+        <td>{{ s.room.name }}</td>
+        <td class="muted tabular">{{ s.check_in|date:"Y-m-d H:i" }}</td>
+        <td class="muted tabular">{{ s.check_out|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="tabular">{{ s.duration_minutes|default:"—" }}</td>
+        <td class="text-end tabular">{{ s.total_amount|floatformat:2 }} EGP</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:24px;">No sessions.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h4 style="margin:24px 0 12px;">{% trans "Invoices" %}</h4>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Total" %}</th><th class="text-end">{% trans "Status" %}</th><th>{% trans "Date" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td class="tabular">{{ inv.number }}</td>
+        <td class="tabular">{{ inv.total_amount|floatformat:2 }} EGP</td>
+        <td class="text-end">
+          {% if inv.status == 'paid' %}<span class="badge bg-success">{% trans "Paid" %}</span>
+          {% elif inv.status == 'partial' %}<span class="badge bg-warning">Partial</span>
+          {% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}
+        </td>
+        <td class="muted tabular">{{ inv.created_at|date:"Y-m-d H:i" }}</td>
+        <td class="text-end"><a href="{% url 'billing:detail' inv.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "View" %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted" style="text-align:center; padding:24px;">No invoices.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

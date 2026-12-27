@@ -1,0 +1,71 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% if worker %}{% trans "Edit worker" %}{% else %}{% trans "New worker" %}{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if worker %}{% trans "Edit worker" %}{% else %}{% trans "New worker" %}{% endif %}</h2>
+
+{% if messages %}
+  {% for m in messages %}
+    <div class="alert alert-{{ m.tags|default:'info' }}" style="margin-bottom:16px;">{{ m }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" class="card" style="padding:24px; max-width:640px;">
+  {% csrf_token %}
+
+  {% if not worker %}
+    <div style="margin-bottom:16px;">
+      <label class="form-label">{% trans "Username" %} *</label>
+      <input type="text" name="username" class="form-control" required placeholder="e.g. ahmed.worker">
+      <div class="form-text">{% trans "This is what they'll use to log in." %}</div>
+    </div>
+  {% else %}
+    <div style="margin-bottom:16px;">
+      <label class="form-label">{% trans "Username" %}</label>
+      <input type="text" class="form-control" value="{{ worker.username }}" disabled>
+    </div>
+  {% endif %}
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{% trans "First name" %}</label>
+      <input type="text" name="first_name" class="form-control" value="{{ worker.first_name|default:'' }}">
+    </div>
+    <div>
+      <label class="form-label">{% trans "Last name" %}</label>
+      <input type="text" name="last_name" class="form-control" value="{{ worker.last_name|default:'' }}">
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Email" %}</label>
+    <input type="email" name="email" class="form-control" value="{{ worker.email|default:'' }}">
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Password" %}</label>
+    <input type="text" name="password" class="form-control" placeholder="{% trans 'Leave blank to auto-generate' %}">
+    <div class="form-text">
+      {% if worker %}
+        {% trans "Leave blank to keep the existing password. Enter a new one to reset it." %}
+      {% else %}
+        {% trans "If left blank, a random password will be generated and shown once after creation." %}
+      {% endif %}
+    </div>
+  </div>
+
+  {% if worker %}
+    <div style="margin-bottom:16px;">
+      <label style="display:flex; gap:8px; align-items:center;">
+        <input type="checkbox" name="is_active" {% if worker.is_active %}checked{% endif %}>
+        {% trans "Active" %}
+      </label>
+      <div class="form-text">{% trans "Inactive workers cannot log in." %}</div>
+    </div>
+  {% endif %}
+
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-primary">{% trans "Save" %}</button>
+    <a href="{% url 'accounts:workers' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

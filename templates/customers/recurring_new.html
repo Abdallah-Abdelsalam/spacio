@@ -1,0 +1,93 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "New recurring booking" %}{% endblock %}
+{% block content %}
+
+<h2>{% trans "New recurring booking" %}</h2>
+<p class="muted" style="margin-top:4px; margin-bottom:24px;">
+  {% trans "Create a scheduled series of room bookings. You can approve occurrences individually or all at once from the request queue." %}
+</p>
+
+{% if form.non_field_errors %}
+  <div class="alert alert-error">
+    {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+  </div>
+{% endif %}
+
+<form method="post" class="card" style="padding:24px; max-width:840px;">
+  {% csrf_token %}
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{{ form.customer.label }}</label>
+      {{ form.customer }}
+      {% if form.customer.errors %}<div class="text-danger small">{{ form.customer.errors|striptags }}</div>{% endif %}
+    </div>
+    <div>
+      <label class="form-label">{{ form.room.label }}</label>
+      {{ form.room }}
+      {% if form.room.errors %}<div class="text-danger small">{{ form.room.errors|striptags }}</div>{% endif %}
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{{ form.time_of_day.label }}</label>
+      {{ form.time_of_day }}
+    </div>
+    <div>
+      <label class="form-label">{{ form.duration_minutes.label }}</label>
+      {{ form.duration_minutes }}
+    </div>
+    <div>
+      <label class="form-label">{{ form.pattern.label }}</label>
+      {{ form.pattern }}
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{{ form.weekdays.label }}</label>
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; font-size:14px;">
+      {% for cb in form.weekdays %}
+        <label style="display:flex; gap:6px; align-items:center;">{{ cb.tag }} {{ cb.choice_label }}</label>
+      {% endfor %}
+    </div>
+    <div class="form-text">{% trans "Only used when pattern is 'Specific weekdays'." %}</div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{{ form.start_date.label }}</label>
+      {{ form.start_date }}
+    </div>
+    <div>
+      <label class="form-label">{{ form.end_date.label }}</label>
+      {{ form.end_date }}
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+    <label style="display:flex; gap:8px; align-items:center; font-size:14px;">{{ form.skip_fridays }} {{ form.skip_fridays.label }}</label>
+    <label style="display:flex; gap:8px; align-items:center; font-size:14px;">{{ form.skip_weekends }} {{ form.skip_weekends.label }}</label>
+  </div>
+
+  <h4 style="margin-top:24px;">{% trans "Pricing (overrides room prices)" %}</h4>
+  <p class="muted" style="margin:4px 0 12px; font-size:12px;">
+    {% trans "Leave blank to use the room's default prices." %}
+  </p>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{{ form.first_hour_price.label }}</label>
+      {{ form.first_hour_price }}
+    </div>
+    <div>
+      <label class="form-label">{{ form.additional_hour_price.label }}</label>
+      {{ form.additional_hour_price }}
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:16px;">
+    <button class="btn btn-primary" type="submit">{% trans "Create recurring booking" %}</button>
+    <a href="{% url 'customers:requests' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

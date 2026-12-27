@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+
+<form method="post" enctype="multipart/form-data" class="card" style="padding:24px; max-width:760px;">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div class="alert alert-error">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+
+  {% for field in form %}
+    <div style="margin-bottom:16px;">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% if field.errors %}<div style="color:var(--danger-text); font-size:12px; margin-top:4px;">{{ field.errors|striptags }}</div>{% endif %}
+    </div>
+  {% endfor %}
+
+  <h4 style="margin-top:32px;">{% trans "Recipe (optional)" %}</h4>
+  <p class="muted" style="margin:4px 0 16px; font-size:12px;">
+    {% trans "When this product is fulfilled, the ingredients below are deducted from stock." %}
+  </p>
+
+  {{ formset.management_form }}
+
+  {% if formset.non_form_errors %}
+    <div class="alert alert-error">{% for e in formset.non_form_errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+
+  <div id="ingredient-formset">
+    {% for fsform in formset %}
+      <div class="ingredient-row" style="display:grid; grid-template-columns:2fr 1fr auto; gap:8px; align-items:flex-end; margin-bottom:8px; padding:12px; background:var(--canvas); border-radius:8px;">
+        <div>
+          <label class="form-label" style="font-size:12px;">{% trans "Ingredient" %}</label>
+          {{ fsform.ingredient }}
+        </div>
+        <div>
+          <label class="form-label" style="font-size:12px;">{% trans "Qty per unit" %}</label>
+          {{ fsform.quantity_per_unit }}
+        </div>
+        <div style="padding-bottom:4px;">
+          {{ fsform.id }}
+          {% if fsform.instance.pk %}
+            <label style="display:flex; gap:4px; font-size:11px; color:var(--danger-text);">
+              {{ fsform.DELETE }} {% trans "Remove" %}
+            </label>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div style="display:flex; gap:8px; margin-top:24px;">
+    <button class="btn btn-primary">{% trans "Save" %}</button>
+    <a href="{% url 'market:products' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

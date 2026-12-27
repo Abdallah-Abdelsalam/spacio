@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}{% trans "Room requests" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Room requests" %}</h2>
+  <a href="{% url 'customers:recurring_new_admin' %}" class="btn btn-primary">
+    {% trans "New recurring booking" %}
+  </a>
+</div>
+
+<h4 style="margin:16px 0 12px;">{% trans "Recurring booking groups" %}</h4>
+<div class="card" style="overflow:hidden; margin-bottom:24px;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Customer" %}</th>
+        <th>{% trans "Room" %}</th>
+        <th>{% trans "Pattern" %}</th>
+        <th>{% trans "Time" %}</th>
+        <th>{% trans "Window" %}</th>
+        <th>{% trans "Pricing" %}</th>
+        <th>{% trans "Pending" %}</th>
+        <th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for rec in recurring_groups %}
+      <tr>
+        <td><strong>{{ rec.customer.full_name }}</strong><br><span class="muted" style="font-size:12px;">{{ rec.customer.phone }}</span></td>
+        <td>{{ rec.room.name }}</td>
+        <td>{{ rec.get_pattern_display }}</td>
+        <td class="tabular">{{ rec.time_of_day|time:"H:i" }} · {{ rec.duration_minutes }} min</td>
+        <td class="tabular">{{ rec.start_date|date:"Y-m-d" }} → {{ rec.end_date|date:"Y-m-d" }}</td>
+        <td class="tabular" style="font-size:12px;">
+          {% if rec.first_hour_price or rec.additional_hour_price %}
+            {{ rec.first_hour_price|default:"—" }} + {{ rec.additional_hour_price|default:"—" }} EGP/hr
+          {% else %}
+            <span class="muted">{% trans "Room default" %}</span>
+          {% endif %}
+        </td>
+        <td class="tabular">
+          {{ rec.pending_count }}
+          {% if rec.conflict_count %}<br><span class="muted" style="font-size:12px;">{{ rec.conflict_count }} conflict(s)</span>{% endif %}
+        </td>
+        <td class="text-end">
+          <form method="post" action="{% url 'customers:recurring_approve_all' rec.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-success">{% trans "Approve all" %}</button>
+          </form>
+          <form method="post" action="{% url 'customers:recurring_reject_all' rec.pk %}" style="display:inline-flex; gap:6px; align-items:center;">{% csrf_token %}
+            <input name="reason" placeholder="{% trans 'Reason' %}" class="form-control" style="height:30px; max-width:160px; font-size:12px;">
+            <button class="btn btn-sm btn-outline-danger">{% trans "Reject all" %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="8" class="muted" style="text-align:center; padding:24px;">{% trans "No recurring groups yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h4 style="margin:16px 0 12px;">{% trans "Pending" %}</h4>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Customer" %}</th>
+        <th>{% trans "Room" %}</th>
+        <th>{% trans "Requested" %}</th>
+        <th>{% trans "Slot" %}</th>
+        <th>{% trans "Note" %}</th>
+        <th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in pending %}
+      <tr>
+        <td>
+          <strong>{{ r.customer.full_name }}</strong><br>
+          <span class="muted" style="font-size:12px;">{{ r.customer.phone }}</span>
+        </td>
+        <td>{{ r.room.name }}</td>
+        <td class="muted tabular">{{ r.created_at|date:"Y-m-d H:i" }}</td>
+        <td class="tabular">
+          {% if r.requested_start %}
+            {{ r.requested_start|date:"D H:i" }} ({{ r.duration_minutes }} min)
+          {% else %}—{% endif %}
+        </td>
+        <td class="muted">{{ r.note|default:"—" }}</td>
+        <td class="text-end">
+          <form method="post" action="{% url 'customers:request_approve' r.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-success">{% trans "Approve & start timer" %}</button>
+          </form>
+          <form method="post" action="{% url 'customers:request_reject' r.pk %}" style="display:inline-flex; gap:6px; align-items:center;">{% csrf_token %}
+            <input name="reason" placeholder="{% trans 'Reason' %}" class="form-control" style="height:30px; max-width:160px; font-size:12px;">
+            <button class="btn btn-sm btn-outline-danger">{% trans "Reject" %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="muted" style="text-align:center; padding:32px;">
+          {% trans "No pending requests." %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h4 style="margin:24px 0 12px;">{% trans "Recent decisions" %}</h4>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Customer" %}</th>
+        <th>{% trans "Room" %}</th>
+        <th>{% trans "Resolved" %}</th>
+        <th>{% trans "Reason" %}</th>
+        <th class="text-end">{% trans "Status" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in recent %}
+      <tr>
+        <td><strong>{{ r.customer.full_name }}</strong></td>
+        <td>{{ r.room.name }}</td>
+        <td class="muted tabular">{{ r.resolved_at|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="muted">{{ r.admin_note|default:"—" }}</td>
+        <td class="text-end">
+          {% if r.status == 'approved' %}<span class="badge bg-success">{% trans "Approved" %}</span>
+          {% else %}<span class="badge bg-secondary">{% trans "Rejected" %}</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="muted" style="text-align:center; padding:32px;">
+          {% trans "No history yet." %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

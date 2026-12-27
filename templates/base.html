@@ -1,0 +1,69 @@
+{% load static humanize i18n %}
+{% get_current_language as LANG %}
+{% get_current_language_bidi as LANG_BIDI %}
+<!doctype html>
+<html lang="{{ LANG }}" dir="{% if LANG_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Spacio.{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'css/spacio.css' %}" rel="stylesheet">
+</head>
+<body class="{% if customer_profile %}customer-mobile{% endif %}">
+<div class="spacio-shell">
+  {% if user.is_authenticated %}
+    {% if customer_profile %}
+      {% include "partials/_sidebar_customer.html" %}
+    {% else %}
+      {% include "partials/_sidebar_staff.html" %}
+    {% endif %}
+  {% endif %}
+  <div class="spacio-main">
+    {% if not customer_profile %}
+      {% include "partials/_topbar.html" %}
+    {% else %}
+      <header class="spacio-topbar">
+        <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+      </header>
+    {% endif %}
+
+    <main class="spacio-content">
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-{{ m.tags|default:'info' }}"><span>{{ m }}</span></div>
+        {% endfor %}
+      {% endif %}
+      {% block content %}{% endblock %}
+      {% include "partials/_brand_footer.html" %}
+    </main>
+  </div>
+</div>
+
+{% if customer_profile %}
+<nav aria-label="Bottom tabs" class="spacio-bottom-tabs">
+  <a href="{% url 'portal:home' %}" class="{% if request.resolver_match.url_name == 'home' and request.resolver_match.namespace == 'portal' %}active{% endif %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/></svg>
+    <span>{% trans "Session" %}</span>
+    <span class="tab-dot"></span>
+  </a>
+  <a href="{% url 'portal:rooms' %}" class="{% if request.resolver_match.url_name == 'rooms' %}active{% endif %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.562Z"/></svg>
+    <span>{% trans "Rooms" %}</span>
+    <span class="tab-dot"></span>
+  </a>
+  <a href="{% url 'market_portal:shop' %}" class="{% if request.resolver_match.namespace == 'market_portal' %}active{% endif %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <span>{% trans "Market" %}</span>
+    <span class="tab-dot"></span>
+  </a>
+</nav>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/spacio.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

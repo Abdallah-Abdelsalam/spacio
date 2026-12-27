@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% if ingredient %}{% trans "Edit ingredient" %}{% else %}{% trans "New ingredient" %}{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if ingredient %}{% trans "Edit ingredient" %}{% else %}{% trans "New ingredient" %}{% endif %}</h2>
+
+<form method="post" class="card" style="padding:24px; max-width:640px;">
+  {% csrf_token %}
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Name" %}</label>
+    <input type="text" name="name" class="form-control" required value="{{ ingredient.name|default:'' }}">
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Unit" %}</label>
+    <select name="unit" class="form-select">
+      <option value="g" {% if ingredient.unit == 'g' or not ingredient %}selected{% endif %}>{% trans "grams" %}</option>
+      <option value="ml" {% if ingredient.unit == 'ml' %}selected{% endif %}>{% trans "milliliters" %}</option>
+      <option value="pc" {% if ingredient.unit == 'pc' %}selected{% endif %}>{% trans "pieces" %}</option>
+    </select>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Stock quantity" %}</label>
+    <input type="number" step="0.01" name="stock_quantity" class="form-control" value="{{ ingredient.stock_quantity|default:0 }}">
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Reorder threshold" %}</label>
+    <input type="number" step="0.01" name="reorder_threshold" class="form-control" value="{{ ingredient.reorder_threshold|default:0 }}">
+  </div>
+
+  {% if ingredient %}
+    <div style="margin-bottom:16px;">
+      <label style="display:flex; gap:8px; align-items:center; font-size:14px;">
+        <input type="checkbox" name="is_active" {% if ingredient.is_active %}checked{% endif %}>
+        {% trans "Active" %}
+      </label>
+    </div>
+  {% endif %}
+
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-primary">{% trans "Save" %}</button>
+    <a href="{% url 'market:ingredients' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

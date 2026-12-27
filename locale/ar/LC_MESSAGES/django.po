@@ -1,0 +1,2212 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 20:25+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: apps/attendance/services.py:49 apps/attendance/services.py:350
+#: apps/attendance/services.py:449
+msgid "Room not found."
+msgstr ""
+
+#: apps/attendance/services.py:52 apps/attendance/services.py:353
+#: apps/attendance/services.py:452
+msgid "Room is inactive."
+msgstr ""
+
+#: apps/attendance/services.py:64
+msgid "Customer already has an active session."
+msgstr ""
+
+#: apps/attendance/services.py:70 apps/reservations/views.py:73
+#, python-format
+msgid "Room is fully occupied right now (%(n)s/%(cap)s seats in use)."
+msgstr ""
+
+#: apps/attendance/services.py:116
+msgid "Session not found."
+msgstr ""
+
+#: apps/attendance/services.py:119
+msgid "Session already closed."
+msgstr ""
+
+#: apps/attendance/services.py:372 apps/customers/portal_views.py:199
+#, fuzzy
+#| msgid "No active session"
+msgid "You already have an active session."
+msgstr "لا توجد جلسة نشطة"
+
+#: apps/attendance/services.py:481
+#, python-format
+msgid "Room is fully booked for that time (%(n)s/%(cap)s slots used)."
+msgstr ""
+
+#: apps/attendance/views.py:64
+#, python-format
+msgid "Checked in %(name)s → session %(ref)s. Room: %(occ)s/%(cap)s occupied."
+msgstr ""
+
+#: apps/attendance/views.py:104
+msgid "Checked out. Invoice generated."
+msgstr ""
+
+#: apps/billing/subscription_views.py:42
+msgid "Package created."
+msgstr ""
+
+#: apps/billing/subscription_views.py:64
+msgid "Package updated."
+msgstr ""
+
+#: apps/billing/subscription_views.py:77
+msgid "Package status updated."
+msgstr ""
+
+#: apps/billing/subscription_views.py:100
+msgid "Invalid package."
+msgstr ""
+
+#: apps/billing/subscription_views.py:126
+#, python-format
+msgid "Subscription created: %(pkg)s · %(h)s hours · %(p)s EGP (until %(d)s)"
+msgstr ""
+
+#: apps/billing/subscription_views.py:150
+msgid "Subscription cancelled."
+msgstr ""
+
+#: apps/billing/subscription_views.py:171
+msgid "Invalid customer or package."
+msgstr ""
+
+#: apps/billing/subscription_views.py:204
+#, python-format
+msgid ""
+"Subscription created for %(name)s: %(pkg)s · %(h)s hours · %(p)s EGP (until "
+"%(d)s)"
+msgstr ""
+
+#: apps/billing/views.py:42
+msgid "Invoice marked as paid."
+msgstr ""
+
+#: apps/billing/views.py:58
+msgid "Amount must be positive."
+msgstr ""
+
+#: apps/billing/views.py:60
+msgid "Amount exceeds balance."
+msgstr ""
+
+#: apps/billing/views.py:70
+msgid "Payment recorded."
+msgstr ""
+
+#: apps/customers/admin_recurring.py:39
+msgid "First-hour price override"
+msgstr ""
+
+#: apps/customers/admin_recurring.py:44
+msgid "Additional-hour price override"
+msgstr ""
+
+#: apps/customers/admin_recurring.py:72
+msgid "The schedule generated zero occurrences."
+msgstr ""
+
+#: apps/customers/admin_recurring.py:81
+#, python-format
+msgid "Conflict on %(when)s — %(reason)s"
+msgstr ""
+
+#: apps/customers/admin_recurring.py:109
+#, python-format
+msgid "Created recurring booking with %(n)s occurrences for %(c)s."
+msgstr ""
+
+#: apps/customers/admin_views.py:64
+#, python-format
+msgid "Could not approve: %(err)s"
+msgstr ""
+
+#: apps/customers/admin_views.py:68
+#, python-format
+msgid "Approved. Session %(ref)s started for %(name)s."
+msgstr ""
+
+#: apps/customers/admin_views.py:86
+#, python-format
+msgid "Could not reject: %(err)s"
+msgstr ""
+
+#: apps/customers/admin_views.py:88
+msgid "Request rejected."
+msgstr ""
+
+#: apps/customers/admin_views.py:118
+#, python-format
+msgid "%(n)s occurrence(s) approved."
+msgstr ""
+
+#: apps/customers/admin_views.py:122
+#, python-format
+msgid "…and %(n)s more errors."
+msgstr ""
+
+#: apps/customers/admin_views.py:142
+msgid "Recurring booking rejected."
+msgstr ""
+
+#: apps/customers/forms.py:22 apps/customers/portal_forms.py:40
+msgid "Phone number is required."
+msgstr ""
+
+#: apps/customers/forms.py:28
+msgid "A customer with that phone number already exists."
+msgstr ""
+
+#: apps/customers/portal_forms.py:9 templates/portal/register.html:36
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+#: apps/customers/portal_forms.py:18 templates/portal/login.html:36
+#: templates/portal/register.html:48
+msgid "Phone number"
+msgstr ""
+
+#: apps/customers/portal_forms.py:26
+msgid "You'll log in with this phone number."
+msgstr ""
+
+#: apps/customers/portal_forms.py:29
+#, fuzzy
+#| msgid "Note (optional)"
+msgid "Email (optional)"
+msgstr "ملاحظة (اختياري)"
+
+#: apps/customers/portal_forms.py:43
+msgid "This phone number is already registered. Try logging in instead."
+msgstr "رقم الهاتف مسجّل بالفعل. جرّب تسجيل الدخول بدلاً من ذلك."
+
+#: apps/customers/portal_views.py:33
+msgid "This account is not a customer account. Use the staff login."
+msgstr ""
+
+#: apps/customers/portal_views.py:75
+#, python-format
+msgid "Could not create your account: %(err)s"
+msgstr ""
+
+#: apps/customers/portal_views.py:80
+#, python-format
+msgid ""
+"Welcome to Spacio! Your login code is %(code)s — save it to log in from "
+"other devices."
+msgstr ""
+
+#: apps/customers/portal_views.py:95
+msgid "No customer profile is linked to this account."
+msgstr ""
+
+#: apps/customers/portal_views.py:139
+msgid "You already have an active or pending room."
+msgstr ""
+
+#: apps/customers/portal_views.py:195
+msgid "Room is no longer available."
+msgstr ""
+
+#: apps/customers/portal_views.py:203 apps/customers/portal_views.py:251
+#, fuzzy
+#| msgid "No pending requests."
+msgid "You already have a pending request."
+msgstr "لا توجد طلبات معلّقة."
+
+#: apps/customers/portal_views.py:215
+msgid "Please pick a valid start time."
+msgstr ""
+
+#: apps/customers/portal_views.py:225
+msgid "Please pick a valid duration."
+msgstr ""
+
+#: apps/customers/portal_views.py:230
+msgid "That time is outside our working hours."
+msgstr ""
+
+#: apps/customers/portal_views.py:235
+msgid "That time slot is already booked. Please pick another."
+msgstr ""
+
+#: apps/customers/portal_views.py:246
+#, fuzzy
+#| msgid "Order during your session — the admin delivers it to your room."
+msgid "Slot request sent. The admin will confirm it shortly."
+msgstr "اطلب أثناء جلستك — يوصلها المسؤول إلى غرفتك."
+
+#: apps/customers/portal_views.py:257
+msgid ""
+"Request sent to the admin. Wait for approval — the timer will start once "
+"approved."
+msgstr ""
+
+#: apps/customers/portal_views.py:274
+msgid "Request cancelled."
+msgstr ""
+
+#: apps/customers/recurring_forms.py:10
+msgid "Monday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:11
+msgid "Tuesday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:12
+msgid "Wednesday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:13
+msgid "Thursday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:14
+msgid "Friday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:15
+msgid "Saturday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:16
+msgid "Sunday"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:22
+#, fuzzy
+#| msgid "started"
+msgid "Start time"
+msgstr "بدأت"
+
+#: apps/customers/recurring_forms.py:27 templates/billing/detail.html:28
+#, fuzzy
+#| msgid "Reservations"
+msgid "Duration"
+msgstr "الحجوزات"
+
+#: apps/customers/recurring_forms.py:33
+msgid "Repeat"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:35
+msgid "Every day"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:36
+msgid "Weekdays only (Sun–Thu)"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:37
+msgid "Specific weekdays"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:43
+msgid "Weekdays"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:49
+#, fuzzy
+#| msgid "First hour"
+msgid "First day"
+msgstr "الساعة الأولى"
+
+#: apps/customers/recurring_forms.py:53
+msgid "Last day"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:57
+msgid "Skip Fridays"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:62
+msgid "Skip weekends"
+msgstr ""
+
+#: apps/customers/recurring_forms.py:72
+msgid "End date must be on or after start date."
+msgstr ""
+
+#: apps/customers/recurring_forms.py:74
+msgid "Booking window cannot exceed 400 days."
+msgstr ""
+
+#: apps/customers/recurring_forms.py:78
+msgid "Pick at least one weekday."
+msgstr ""
+
+#: apps/customers/views.py:33
+#, python-format
+msgid ""
+"Customer created. Portal login → username: %(u)s / password: %(p)s (copy "
+"this now — it will not be shown again)."
+msgstr ""
+
+#: apps/customers/views.py:40
+msgid "Customer created."
+msgstr ""
+
+#: apps/customers/views.py:44 templates/customers/list.html:7
+msgid "New customer"
+msgstr "عميل جديد"
+
+#: apps/customers/views.py:55
+msgid "Customer updated."
+msgstr ""
+
+#: apps/customers/views.py:59 apps/market/views.py:77
+#, python-format
+msgid "Edit %(name)s"
+msgstr ""
+
+#: apps/customers/views.py:97
+#, python-format
+msgid "New login code for %(name)s: %(code)s"
+msgstr ""
+
+#: apps/customers/views.py:115
+#, python-format
+msgid ""
+"New login code for %(name)s: %(code)s — share it with them now (not shown "
+"again)."
+msgstr ""
+
+#: apps/market/forms.py:27
+msgid "Sell price should be ≥ cost price."
+msgstr ""
+
+#: apps/market/forms.py:52
+msgid "Quantity must be greater than zero."
+msgstr ""
+
+#: apps/market/ingredient_views.py:36
+msgid "Name is required."
+msgstr ""
+
+#: apps/market/ingredient_views.py:48
+msgid "An ingredient with this name already exists."
+msgstr ""
+
+#: apps/market/ingredient_views.py:50
+msgid "Ingredient created."
+msgstr ""
+
+#: apps/market/ingredient_views.py:72
+msgid "Ingredient updated."
+msgstr ""
+
+#: apps/market/ingredient_views.py:91
+#, python-format
+msgid "Restocked %(name)s: +%(amt)s %(unit)s."
+msgstr ""
+
+#: apps/market/ingredient_views.py:95
+msgid "Enter a positive quantity."
+msgstr ""
+
+#: apps/market/portal_views.py:50
+msgid "Please pick a quantity greater than zero."
+msgstr ""
+
+#: apps/market/portal_views.py:64
+#, fuzzy
+#| msgid "Order during your session — the admin delivers it to your room."
+msgid "Thank you for your order — the admin will deliver it shortly."
+msgstr "اطلب أثناء جلستك — يوصلها المسؤول إلى غرفتك."
+
+#: apps/market/portal_views.py:77
+msgid "Order cancelled."
+msgstr ""
+
+#: apps/market/services.py:26 apps/market/services.py:60
+msgid "Order is empty."
+msgstr ""
+
+#: apps/market/services.py:35
+msgid "A product in your order no longer exists."
+msgstr ""
+
+#: apps/market/services.py:41
+#, python-format
+msgid "%(name)s is not available."
+msgstr ""
+
+#: apps/market/services.py:45
+#, python-format
+msgid "Only %(available)s of %(name)s available."
+msgstr ""
+
+#: apps/market/services.py:70 apps/market/services.py:148
+msgid "Order is not pending."
+msgstr ""
+
+#: apps/market/services.py:84
+#, python-format
+msgid "Not enough stock for %(name)s (need %(need)s, have %(have)s)."
+msgstr ""
+
+#: apps/market/services.py:119
+#, python-format
+msgid ""
+"Not enough %(name)s in stock (need %(need)s %(unit)s, have %(have)s "
+"%(unit)s)."
+msgstr ""
+
+#: apps/market/services.py:160
+msgid "Only pending orders can be cancelled."
+msgstr ""
+
+#: apps/market/views.py:46
+msgid "Product created."
+msgstr ""
+
+#: apps/market/views.py:52 templates/market/product_list.html:9
+msgid "New product"
+msgstr "منتج جديد"
+
+#: apps/market/views.py:71
+msgid "Product updated."
+msgstr ""
+
+#: apps/market/views.py:88
+msgid "Product removed."
+msgstr ""
+
+#: apps/market/views.py:136
+msgid "Order fulfilled. Stock updated."
+msgstr ""
+
+#: apps/market/views.py:149
+msgid "Order rejected."
+msgstr ""
+
+#: apps/reservations/views.py:65
+#, fuzzy
+#| msgid "Reservations"
+msgid "Reservation is not pending."
+msgstr "الحجوزات"
+
+#: apps/reservations/views.py:89
+#, python-format
+msgid "Reservation converted to session %(ref)s."
+msgstr ""
+
+#: apps/rooms/views.py:69
+msgid "Room archived. Existing bookings and invoices are preserved."
+msgstr ""
+
+#: apps/rooms/views.py:75
+msgid "Cannot delete an occupied room. Check out the customer first."
+msgstr ""
+
+#: apps/rooms/views.py:80
+msgid ""
+"This room still has active bookings. Archive it instead, or resolve the "
+"bookings first."
+msgstr ""
+
+#: apps/rooms/views.py:86
+#, fuzzy
+#| msgid "Completed"
+msgid "Room deleted."
+msgstr "مكتمل"
+
+#: apps/rooms/views.py:90
+msgid ""
+"This room is referenced by past invoices or sessions. It can't be deleted. "
+"Archive it instead."
+msgstr ""
+
+#: apps/rooms/views.py:112
+msgid "Cannot archive an occupied room. Check out the customer first."
+msgstr ""
+
+#: apps/rooms/views.py:115
+msgid "Room archived."
+msgstr ""
+
+#: apps/rooms/views.py:118
+#, fuzzy
+#| msgid "Room requests"
+msgid "Room restored."
+msgstr "طلبات الغرف"
+
+#: spacio/settings.py:91
+msgid "English"
+msgstr "الإنجليزية"
+
+#: spacio/settings.py:92
+msgid "Arabic"
+msgstr "العربية"
+
+#: templates/base.html:48 templates/market/shop.html:330
+#: templates/portal/home.html:433 templates/portal/rooms.html:295
+#, fuzzy
+#| msgid "My session"
+msgid "Session"
+msgstr "جلستي"
+
+#: templates/base.html:53 templates/dashboard.html:177
+#: templates/market/shop.html:334 templates/partials/_sidebar_staff.html:28
+#: templates/portal/home.html:438 templates/portal/rooms.html:299
+#: templates/rooms/list.html:6
+msgid "Rooms"
+msgstr "الغرف"
+
+#: templates/base.html:58 templates/dashboard.html:180
+#: templates/market/shop.html:7 templates/market/shop.html:107
+#: templates/market/shop.html:162 templates/market/shop.html:338
+#: templates/partials/_sidebar_customer.html:13 templates/portal/home.html:133
+#: templates/portal/home.html:442 templates/portal/rooms.html:106
+#: templates/portal/rooms.html:304
+msgid "Market"
+msgstr "المتجر"
+
+#: templates/billing/detail.html:2 templates/billing/detail.html:6
+#, fuzzy
+#| msgid "Invoices"
+msgid "Invoice"
+msgstr "الفواتير"
+
+#: templates/billing/detail.html:9
+#, fuzzy
+#| msgid "Create account"
+msgid "Covered by subscription"
+msgstr "إنشاء حساب"
+
+#: templates/billing/detail.html:13
+msgid "Print"
+msgstr "طباعة"
+
+#: templates/billing/detail.html:21 templates/billing/list.html:20
+#: templates/billing/subscription_form.html:94
+#: templates/billing/subscription_list.html:15
+#: templates/customers/requests.html:17 templates/customers/requests.html:68
+#: templates/customers/requests.html:117 templates/dashboard.html:238
+#: templates/market/order_queue.html:19 templates/market/order_queue.html:55
+#: templates/reservations/list.html:11 templates/sessions/check_in.html:30
+#: templates/sessions/list.html:8
+msgid "Customer"
+msgstr "العميل"
+
+#: templates/billing/detail.html:22 templates/customers/detail.html:27
+#: templates/customers/list.html:15
+msgid "Phone"
+msgstr "رقم الهاتف"
+
+#: templates/billing/detail.html:23 templates/billing/list.html:20
+#: templates/customers/detail.html:71 templates/customers/requests.html:18
+#: templates/customers/requests.html:69 templates/customers/requests.html:118
+#: templates/dashboard.html:238 templates/reservations/list.html:11
+#: templates/sessions/check_in.html:73 templates/sessions/list.html:8
+msgid "Room"
+msgstr "الغرفة"
+
+#: templates/billing/detail.html:26 templates/dashboard.html:238
+#: templates/partials/_sidebar_staff.html:10 templates/sessions/check_in.html:2
+#: templates/sessions/check_in.html:95
+msgid "Check-in"
+msgstr "تسجيل الدخول"
+
+#: templates/billing/detail.html:27 templates/dashboard.html:238
+#: templates/sessions/active.html:31 templates/worker_dashboard.html:116
+msgid "Check-out"
+msgstr "تسجيل الخروج"
+
+#: templates/billing/detail.html:28 templates/billing/detail.html:40
+msgid "min"
+msgstr "دقيقة"
+
+#: templates/billing/detail.html:33
+#, fuzzy
+#| msgid "Room requests"
+msgid "Room charges"
+msgstr "طلبات الغرف"
+
+#: templates/billing/detail.html:37
+#, fuzzy
+#| msgid "New customer"
+msgid "Room time deducted from subscription"
+msgstr "عميل جديد"
+
+#: templates/billing/detail.html:40
+#, fuzzy
+#| msgid "No sessions yet."
+msgid "Your subscription covered"
+msgstr "لا توجد جلسات بعد."
+
+#: templates/billing/detail.html:40
+#, fuzzy
+#| msgid "min"
+msgid "in"
+msgstr "دقيقة"
+
+#: templates/billing/detail.html:43 templates/billing/detail.html:53
+#: templates/rooms/list.html:11
+msgid "First hour"
+msgstr "الساعة الأولى"
+
+#: templates/billing/detail.html:44 templates/rooms/list.html:11
+msgid "Additional"
+msgstr "إضافي"
+
+#: templates/billing/detail.html:57
+#, fuzzy
+#| msgid "Additional"
+msgid "Additional hours"
+msgstr "إضافي"
+
+#: templates/billing/detail.html:61
+msgid "Room subtotal"
+msgstr ""
+
+#: templates/billing/detail.html:72
+msgid "Market orders during this session"
+msgstr ""
+
+#: templates/billing/detail.html:76
+#, fuzzy
+#| msgid "Items"
+msgid "Item"
+msgstr "العناصر"
+
+#: templates/billing/detail.html:77
+msgid "Qty"
+msgstr ""
+
+#: templates/billing/detail.html:78 templates/market/ingredient_form.html:15
+#: templates/market/ingredient_list.html:17
+msgid "Unit"
+msgstr "الوحدة"
+
+#: templates/billing/detail.html:79 templates/billing/list.html:20
+#: templates/customers/detail.html:71 templates/customers/detail.html:92
+#: templates/market/order_queue.html:19 templates/market/order_queue.html:55
+#: templates/portal/rooms.html:241 templates/sessions/list.html:8
+msgid "Total"
+msgstr "الإجمالي"
+
+#: templates/billing/detail.html:95 templates/customers/requests.html:72
+msgid "Note"
+msgstr "ملاحظة"
+
+#: templates/billing/detail.html:101
+#, fuzzy
+#| msgid "Market sales"
+msgid "Market subtotal"
+msgstr "مبيعات المتجر"
+
+#: templates/billing/detail.html:113
+msgid "Room charge"
+msgstr ""
+
+#: templates/billing/detail.html:115
+#, fuzzy
+#| msgid "In the room"
+msgid "(room)"
+msgstr "داخل الغرفة"
+
+#: templates/billing/detail.html:120 templates/dashboard.html:92
+#: templates/partials/_sidebar_staff.html:19
+msgid "Market orders"
+msgstr "طلبات المتجر"
+
+#: templates/billing/detail.html:125
+msgid "Grand total"
+msgstr ""
+
+#: templates/billing/detail.html:129 templates/billing/list.html:14
+#: templates/billing/list.html:20 templates/billing/list.html:30
+#: templates/customers/detail.html:99
+msgid "Paid"
+msgstr "مدفوع"
+
+#: templates/billing/detail.html:133
+#, fuzzy
+#| msgid "Cancel"
+msgid "Balance"
+msgstr "إلغاء"
+
+#: templates/billing/detail.html:143
+msgid "Mark paid"
+msgstr "تحديد كمدفوعة"
+
+#: templates/billing/detail.html:145
+msgid "Amount"
+msgstr "المبلغ"
+
+#: templates/billing/detail.html:147 templates/billing/mark_paid.html:10
+msgid "Cash"
+msgstr "نقدي"
+
+#: templates/billing/detail.html:148 templates/billing/mark_paid.html:10
+msgid "Card"
+msgstr "بطاقة"
+
+#: templates/billing/detail.html:149 templates/billing/mark_paid.html:10
+msgid "Other"
+msgstr "أخرى"
+
+#: templates/billing/detail.html:151
+msgid "Record payment"
+msgstr "تسجيل دفعة"
+
+#: templates/billing/list.html:6 templates/customers/detail.html:89
+#: templates/partials/_sidebar_staff.html:22
+msgid "Invoices"
+msgstr "الفواتير"
+
+#: templates/billing/list.html:7 templates/partials/_sidebar_staff.html:49
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+#: templates/billing/list.html:16
+msgid "Filter"
+msgstr "تصفية"
+
+#: templates/billing/list.html:20 templates/customers/detail.html:92
+msgid "Number"
+msgstr "الرقم"
+
+#: templates/billing/list.html:20 templates/billing/package_list.html:17
+#: templates/billing/subscription_list.html:21
+#: templates/customers/detail.html:92 templates/customers/requests.html:121
+#: templates/dashboard.html:238 templates/market/ingredient_list.html:20
+#: templates/market/order_queue.html:55 templates/market/product_list.html:14
+#: templates/reservations/list.html:11 templates/rooms/list.html:11
+#: templates/sessions/list.html:8
+msgid "Status"
+msgstr "الحالة"
+
+#: templates/billing/list.html:34 templates/customers/detail.html:104
+#: templates/customers/list.html:25
+msgid "View"
+msgstr "عرض"
+
+#: templates/billing/list.html:37
+msgid "No invoices yet."
+msgstr "لا توجد فواتير بعد."
+
+#: templates/billing/mark_paid.html:8
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+#: templates/billing/package_form.html:2 templates/billing/package_form.html:4
+msgid "Edit package"
+msgstr ""
+
+#: templates/billing/package_form.html:2 templates/billing/package_form.html:4
+#: templates/billing/package_list.html:6
+msgid "New package"
+msgstr ""
+
+#: templates/billing/package_form.html:10
+#: templates/billing/package_list.html:13 templates/customers/list.html:15
+#: templates/market/ingredient_form.html:10
+#: templates/market/ingredient_list.html:16
+#: templates/market/product_list.html:14 templates/rooms/list.html:11
+msgid "Name"
+msgstr "الاسم"
+
+#: templates/billing/package_form.html:16
+#: templates/billing/package_list.html:14
+#: templates/billing/subscription_list.html:17
+msgid "Hours"
+msgstr ""
+
+#: templates/billing/package_form.html:20
+#: templates/billing/package_list.html:15
+msgid "Price (EGP)"
+msgstr ""
+
+#: templates/billing/package_form.html:26
+#, fuzzy
+#| msgid "Note (optional)"
+msgid "Description (optional)"
+msgstr "ملاحظة (اختياري)"
+
+#: templates/billing/package_form.html:33
+#: templates/billing/package_list.html:29
+#: templates/billing/subscription_list.html:40 templates/dashboard.html:250
+#: templates/market/ingredient_form.html:37 templates/sessions/active.html:18
+#: templates/sessions/list.html:19
+msgid "Active"
+msgstr "نشط"
+
+#: templates/billing/package_form.html:38 templates/customers/form.html:18
+#: templates/market/ingredient_form.html:43
+#: templates/market/product_form.html:57 templates/reservations/form.html:17
+#: templates/rooms/form.html:17
+msgid "Save"
+msgstr "حفظ"
+
+#: templates/billing/package_form.html:39
+#: templates/billing/subscription_form.html:150
+#: templates/billing/subscription_form.html:152
+#: templates/customers/form.html:19 templates/customers/recurring_new.html:90
+#: templates/market/ingredient_form.html:44
+#: templates/market/product_confirm_delete.html:10
+#: templates/market/product_form.html:58 templates/market/shop.html:192
+#: templates/market/shop.html:318 templates/reservations/form.html:18
+#: templates/reservations/list.html:28 templates/rooms/confirm_delete.html:33
+#: templates/rooms/confirm_delete.html:50 templates/rooms/form.html:18
+#: templates/sessions/check_in.html:97
+#: templates/sessions/check_out_confirm.html:11
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: templates/billing/package_list.html:2 templates/billing/package_list.html:5
+#: templates/partials/_sidebar_staff.html:43
+msgid "Subscription packages"
+msgstr ""
+
+#: templates/billing/package_list.html:16
+#, fuzzy
+#| msgid "First hour"
+msgid "Per hour"
+msgstr "الساعة الأولى"
+
+#: templates/billing/package_list.html:18 templates/customers/requests.html:24
+#: templates/customers/requests.html:73
+#: templates/market/ingredient_list.html:21
+#: templates/market/order_queue.html:19
+msgid "Actions"
+msgstr "إجراءات"
+
+#: templates/billing/package_list.html:30
+#: templates/market/ingredient_list.html:32
+#: templates/market/product_list.html:33 templates/rooms/list.html:21
+msgid "Inactive"
+msgstr "غير مفعّلة"
+
+#: templates/billing/package_list.html:33 templates/customers/detail.html:11
+#: templates/market/ingredient_list.html:41
+#: templates/market/product_list.html:38 templates/reservations/list.html:27
+#: templates/rooms/list.html:25
+msgid "Edit"
+msgstr "تعديل"
+
+#: templates/billing/package_list.html:36
+#, fuzzy
+#| msgid "Inactive"
+msgid "Deactivate"
+msgstr "غير مفعّلة"
+
+#: templates/billing/package_list.html:36
+#, fuzzy
+#| msgid "Active"
+msgid "Activate"
+msgstr "نشط"
+
+#: templates/billing/package_list.html:42
+#, fuzzy
+#| msgid "No invoices yet."
+msgid "No packages yet."
+msgstr "لا توجد فواتير بعد."
+
+#: templates/billing/subscription_form.html:2
+#: templates/billing/subscription_list.html:7
+#, fuzzy
+#| msgid "New reservation"
+msgid "New subscription"
+msgstr "حجز جديد"
+
+#: templates/billing/subscription_form.html:82
+msgid "Subscribe"
+msgstr ""
+
+#: templates/billing/subscription_form.html:85
+#, fuzzy
+#| msgid "New customer"
+msgid "New customer subscription"
+msgstr "عميل جديد"
+
+#: templates/billing/subscription_form.html:86
+msgid "Pick a customer and a package."
+msgstr ""
+
+#: templates/billing/subscription_form.html:99
+#: templates/sessions/check_in.html:35
+msgid "Search by name or phone number…"
+msgstr ""
+
+#: templates/billing/subscription_form.html:111
+#: templates/sessions/check_in.html:47
+#, fuzzy
+#| msgid "Total customers"
+msgid "— Select a customer —"
+msgstr "إجمالي العملاء"
+
+#: templates/billing/subscription_form.html:125
+#: templates/sessions/check_in.html:60
+#, fuzzy
+#| msgid "No customers yet."
+msgid "No customers with these credentials."
+msgstr "لا يوجد عملاء بعد."
+
+#: templates/billing/subscription_form.html:131
+#: templates/billing/subscription_list.html:16
+msgid "Package"
+msgstr ""
+
+#: templates/billing/subscription_form.html:133
+msgid "— Select a package —"
+msgstr ""
+
+#: templates/billing/subscription_form.html:144
+msgid ""
+"The subscription lasts 30 days from today. Any active subscription for this "
+"customer will be cancelled."
+msgstr ""
+
+#: templates/billing/subscription_form.html:148
+#, fuzzy
+#| msgid "Create account"
+msgid "Create subscription"
+msgstr "إنشاء حساب"
+
+#: templates/billing/subscription_list.html:2
+#: templates/billing/subscription_list.html:5
+#: templates/partials/_sidebar_staff.html:46
+#, fuzzy
+#| msgid "Customer navigation"
+msgid "Customer subscriptions"
+msgstr "تنقل العملاء"
+
+#: templates/billing/subscription_list.html:18
+msgid "Used"
+msgstr ""
+
+#: templates/billing/subscription_list.html:19
+msgid "Remaining"
+msgstr ""
+
+#: templates/billing/subscription_list.html:20
+msgid "Valid"
+msgstr ""
+
+#: templates/billing/subscription_list.html:41 templates/portal/home.html:395
+#, fuzzy
+#| msgid "Cancel"
+msgid "Cancelled"
+msgstr "إلغاء"
+
+#: templates/billing/subscription_list.html:42
+msgid "Expired"
+msgstr ""
+
+#: templates/billing/subscription_list.html:47
+#, fuzzy
+#| msgid "No sessions yet."
+msgid "No subscriptions yet."
+msgstr "لا توجد جلسات بعد."
+
+#: templates/customers/detail.html:13
+msgid "Reset login code"
+msgstr ""
+
+#: templates/customers/detail.html:23
+msgid "Portal login credentials"
+msgstr "بيانات الدخول إلى البوابة"
+
+#: templates/customers/detail.html:32 templates/portal/login.html:48
+msgid "Login code"
+msgstr "رمز الدخول"
+
+#: templates/customers/detail.html:39
+msgid "Copied!"
+msgstr "تم النسخ!"
+
+#: templates/customers/detail.html:39 templates/customers/detail.html:42
+msgid "Copy"
+msgstr "نسخ"
+
+#: templates/customers/detail.html:52
+msgid "Regenerate code"
+msgstr "إعادة توليد الرمز"
+
+#: templates/customers/detail.html:57
+msgid ""
+"Give this code to the customer along with their phone number. Regenerating "
+"invalidates the old code."
+msgstr ""
+
+#: templates/customers/detail.html:71 templates/market/order_queue.html:19
+#: templates/market/order_queue.html:55 templates/sessions/list.html:8
+msgid "Ref"
+msgstr "المرجع"
+
+#: templates/customers/detail.html:92
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates/customers/list.html:6 templates/partials/_sidebar_staff.html:31
+msgid "Customers"
+msgstr "العملاء"
+
+#: templates/customers/list.html:11
+msgid "Search"
+msgstr "بحث"
+
+#: templates/customers/list.html:15 templates/portal/register.html:63
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: templates/customers/list.html:15
+msgid "Walk-in"
+msgstr "حضور مباشر"
+
+#: templates/customers/list.html:16
+msgid "Code"
+msgstr "الرمز"
+
+#: templates/customers/list.html:28
+msgid "No customers yet."
+msgstr "لا يوجد عملاء بعد."
+
+#: templates/customers/recurring_new.html:2
+#: templates/customers/recurring_new.html:5 templates/customers/requests.html:8
+msgid "New recurring booking"
+msgstr ""
+
+#: templates/customers/recurring_new.html:7
+msgid ""
+"Create a scheduled series of room bookings. You can approve occurrences "
+"individually or all at once from the request queue."
+msgstr ""
+
+#: templates/customers/recurring_new.html:54
+msgid "Only used when pattern is 'Specific weekdays'."
+msgstr ""
+
+#: templates/customers/recurring_new.html:73
+msgid "Pricing (overrides room prices)"
+msgstr ""
+
+#: templates/customers/recurring_new.html:75
+msgid "Leave blank to use the room's default prices."
+msgstr ""
+
+#: templates/customers/recurring_new.html:89
+msgid "Create recurring booking"
+msgstr ""
+
+#: templates/customers/requests.html:3 templates/customers/requests.html:6
+#: templates/dashboard.html:69 templates/partials/_sidebar_staff.html:16
+msgid "Room requests"
+msgstr "طلبات الغرف"
+
+#: templates/customers/requests.html:12
+msgid "Recurring booking groups"
+msgstr ""
+
+#: templates/customers/requests.html:19
+msgid "Pattern"
+msgstr ""
+
+#: templates/customers/requests.html:20
+msgid "Time"
+msgstr ""
+
+#: templates/customers/requests.html:21
+msgid "Window"
+msgstr ""
+
+#: templates/customers/requests.html:22
+msgid "Pricing"
+msgstr ""
+
+#: templates/customers/requests.html:23 templates/customers/requests.html:63
+#: templates/market/order_queue.html:16 templates/portal/home.html:397
+#: templates/reservations/list.html:20
+msgid "Pending"
+msgstr "قيد الانتظار"
+
+#: templates/customers/requests.html:39
+#, fuzzy
+#| msgid "Room requests"
+msgid "Room default"
+msgstr "طلبات الغرف"
+
+#: templates/customers/requests.html:48
+#, fuzzy
+#| msgid "Approved"
+msgid "Approve all"
+msgstr "موافقة"
+
+#: templates/customers/requests.html:51 templates/customers/requests.html:96
+#: templates/customers/requests.html:120 templates/dashboard.html:82
+#: templates/dashboard.html:108 templates/market/order_queue.html:40
+msgid "Reason"
+msgstr "السبب"
+
+#: templates/customers/requests.html:52
+#, fuzzy
+#| msgid "Reject"
+msgid "Reject all"
+msgstr "رفض"
+
+#: templates/customers/requests.html:57
+#, fuzzy
+#| msgid "No reservations yet."
+msgid "No recurring groups yet."
+msgstr "لا توجد حجوزات بعد."
+
+#: templates/customers/requests.html:70 templates/market/order_queue.html:19
+msgid "Requested"
+msgstr "تاريخ الطلب"
+
+#: templates/customers/requests.html:71
+msgid "Slot"
+msgstr ""
+
+#: templates/customers/requests.html:93
+msgid "Approve & start timer"
+msgstr ""
+
+#: templates/customers/requests.html:97 templates/dashboard.html:83
+#: templates/dashboard.html:109 templates/market/order_queue.html:41
+#: templates/worker_dashboard.html:51 templates/worker_dashboard.html:86
+msgid "Reject"
+msgstr "رفض"
+
+#: templates/customers/requests.html:104
+msgid "No pending requests."
+msgstr "لا توجد طلبات معلّقة."
+
+#: templates/customers/requests.html:112
+#, fuzzy
+#| msgid "Recent activity"
+msgid "Recent decisions"
+msgstr "النشاط الأخير"
+
+#: templates/customers/requests.html:119 templates/market/order_queue.html:55
+msgid "Resolved"
+msgstr "تاريخ المعالجة"
+
+#: templates/customers/requests.html:132 templates/portal/home.html:391
+msgid "Approved"
+msgstr "موافقة"
+
+#: templates/customers/requests.html:133 templates/portal/home.html:393
+msgid "Rejected"
+msgstr "مرفوض"
+
+#: templates/customers/requests.html:139 templates/market/order_queue.html:69
+msgid "No history yet."
+msgstr "لا يوجد سجل بعد."
+
+#: templates/dashboard.html:13
+msgid "Low stock alert"
+msgstr "تنبيه انخفاض المخزون"
+
+#: templates/dashboard.html:16
+msgid "These ingredients are running low and should be restocked soon."
+msgstr "هذه المكوّنات على وشك النفاد ويجب إعادة تعبئتها قريبًا."
+
+#: templates/dashboard.html:20
+msgid "Go to ingredients"
+msgstr "الانتقال إلى المكوّنات"
+
+#: templates/dashboard.html:42 templates/market/ingredient_list.html:39
+#, fuzzy
+#| msgid "In stock"
+msgid "Restock"
+msgstr "متوفر"
+
+#: templates/dashboard.html:59
+msgid "Pending approvals"
+msgstr "بانتظار الموافقة"
+
+#: templates/dashboard.html:105 templates/market/order_queue.html:37
+#: templates/worker_dashboard.html:83
+msgid "Fulfill"
+msgstr "تنفيذ"
+
+#: templates/dashboard.html:123
+#, fuzzy
+#| msgid "Market today"
+msgid "Cash today"
+msgstr "مبيعات المتجر اليوم"
+
+#: templates/dashboard.html:128
+#, fuzzy
+#| msgid "Market today"
+msgid "Card today"
+msgstr "مبيعات المتجر اليوم"
+
+#: templates/dashboard.html:132
+msgid "Total revenue"
+msgstr "إجمالي الإيرادات"
+
+#: templates/dashboard.html:136
+msgid "Today's revenue"
+msgstr "إيرادات اليوم"
+
+#: templates/dashboard.html:140 templates/partials/_sidebar_staff.html:13
+#: templates/sessions/active.html:2 templates/sessions/active.html:4
+#: templates/worker_dashboard.html:28 templates/worker_dashboard.html:104
+msgid "Active sessions"
+msgstr "الجلسات النشطة"
+
+#: templates/dashboard.html:144
+msgid "Total customers"
+msgstr "إجمالي العملاء"
+
+#: templates/dashboard.html:151
+msgid "Available rooms"
+msgstr "الغرف المتاحة"
+
+#: templates/dashboard.html:155
+msgid "Occupied rooms"
+msgstr "الغرف المشغولة"
+
+#: templates/dashboard.html:159 templates/market/order_queue.html:11
+msgid "Market revenue"
+msgstr "إيرادات المتجر"
+
+#: templates/dashboard.html:163
+msgid "Market today"
+msgstr "مبيعات المتجر اليوم"
+
+#: templates/dashboard.html:172
+msgid "Revenue — last 30 days"
+msgstr "الإيرادات — آخر ٣٠ يومًا"
+
+#: templates/dashboard.html:190
+msgid "No revenue yet"
+msgstr "لا توجد إيرادات بعد"
+
+#: templates/dashboard.html:198
+msgid "Revenue by room"
+msgstr "الإيرادات حسب الغرفة"
+
+#: templates/dashboard.html:206
+msgid "No room revenue yet"
+msgstr "لا توجد إيرادات غرف بعد"
+
+#: templates/dashboard.html:213
+msgid "Market sales"
+msgstr "مبيعات المتجر"
+
+#: templates/dashboard.html:221
+msgid "No market sales yet"
+msgstr "لا توجد مبيعات متجر بعد"
+
+#: templates/dashboard.html:231
+msgid "Recent activity"
+msgstr "النشاط الأخير"
+
+#: templates/dashboard.html:238
+msgid "Reference"
+msgstr "المرجع"
+
+#: templates/dashboard.html:251 templates/sessions/list.html:20
+msgid "Completed"
+msgstr "مكتمل"
+
+#: templates/dashboard.html:255 templates/sessions/list.html:24
+msgid "No sessions yet."
+msgstr "لا توجد جلسات بعد."
+
+#: templates/market/ingredient_form.html:2
+#: templates/market/ingredient_form.html:4
+msgid "Edit ingredient"
+msgstr "تعديل مكوّن"
+
+#: templates/market/ingredient_form.html:2
+#: templates/market/ingredient_form.html:4
+#: templates/market/ingredient_list.html:8
+msgid "New ingredient"
+msgstr "مكوّن جديد"
+
+#: templates/market/ingredient_form.html:17
+msgid "grams"
+msgstr "جرام"
+
+#: templates/market/ingredient_form.html:18
+msgid "milliliters"
+msgstr "مل"
+
+#: templates/market/ingredient_form.html:19
+msgid "pieces"
+msgstr "قطعة"
+
+#: templates/market/ingredient_form.html:24
+#, fuzzy
+#| msgid "Quantity"
+msgid "Stock quantity"
+msgstr "الكمية"
+
+#: templates/market/ingredient_form.html:29
+msgid "Reorder threshold"
+msgstr "حد إعادة الطلب"
+
+#: templates/market/ingredient_list.html:2
+#: templates/partials/_sidebar_staff.html:40
+msgid "Ingredients"
+msgstr "المكوّنات"
+
+#: templates/market/ingredient_list.html:5
+msgid "Ingredients (raw stock)"
+msgstr "المكوّنات (المخزون الخام)"
+
+#: templates/market/ingredient_list.html:7
+#, fuzzy
+#| msgid "Market products"
+msgid "Back to products"
+msgstr "منتجات المتجر"
+
+#: templates/market/ingredient_list.html:18
+#: templates/market/product_list.html:14
+msgid "Stock"
+msgstr "المخزون"
+
+#: templates/market/ingredient_list.html:19
+msgid "Reorder at"
+msgstr "إعادة الطلب عند"
+
+#: templates/market/ingredient_list.html:33
+msgid "Low"
+msgstr "منخفض"
+
+#: templates/market/ingredient_list.html:34
+msgid "OK"
+msgstr "جيد"
+
+#: templates/market/ingredient_list.html:45
+#, fuzzy
+#| msgid "No invoices yet."
+msgid "No ingredients yet."
+msgstr "لا توجد فواتير بعد."
+
+#: templates/market/order_queue.html:19
+msgid "Items"
+msgstr "العناصر"
+
+#: templates/market/order_queue.html:29
+#, fuzzy
+#| msgid "Note"
+msgid "Note:"
+msgstr "ملاحظة"
+
+#: templates/market/order_queue.html:46 templates/worker_dashboard.html:94
+msgid "No pending orders."
+msgstr "لا توجد طلبات معلّقة."
+
+#: templates/market/product_confirm_delete.html:7
+msgid "This cannot be undone."
+msgstr "لا يمكن التراجع عن هذا."
+
+#: templates/market/product_confirm_delete.html:9
+#: templates/market/product_list.html:39 templates/rooms/confirm_delete.html:4
+#: templates/rooms/list.html:26
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/market/product_form.html:22
+#, fuzzy
+#| msgid "Note (optional)"
+msgid "Recipe (optional)"
+msgstr "ملاحظة (اختياري)"
+
+#: templates/market/product_form.html:24
+msgid ""
+"When this product is fulfilled, the ingredients below are deducted from "
+"stock."
+msgstr ""
+
+#: templates/market/product_form.html:37
+msgid "Ingredient"
+msgstr ""
+
+#: templates/market/product_form.html:41
+msgid "Qty per unit"
+msgstr ""
+
+#: templates/market/product_form.html:48
+msgid "Remove"
+msgstr ""
+
+#: templates/market/product_list.html:6
+#: templates/partials/_sidebar_staff.html:37
+msgid "Market products"
+msgstr "منتجات المتجر"
+
+#: templates/market/product_list.html:14
+msgid "Image"
+msgstr ""
+
+#: templates/market/product_list.html:14
+msgid "Cost"
+msgstr "التكلفة"
+
+#: templates/market/product_list.html:14
+msgid "Sell"
+msgstr "سعر البيع"
+
+#: templates/market/product_list.html:14
+msgid "Margin"
+msgstr "الهامش"
+
+#: templates/market/product_list.html:34
+msgid "Out of stock"
+msgstr "غير متوفر"
+
+#: templates/market/product_list.html:35 templates/market/shop.html:211
+msgid "In stock"
+msgstr "متوفر"
+
+#: templates/market/shop.html:101 templates/partials/_sidebar_customer.html:7
+#: templates/portal/home.html:7 templates/portal/home.html:123
+#: templates/portal/home.html:184 templates/portal/rooms.html:100
+msgid "My session"
+msgstr "جلستي"
+
+#: templates/market/shop.html:104 templates/partials/_sidebar_customer.html:10
+#: templates/portal/home.html:128 templates/portal/rooms.html:7
+#: templates/portal/rooms.html:103 templates/portal/rooms.html:161
+msgid "Request a room"
+msgstr "طلب غرفة"
+
+#: templates/market/shop.html:120 templates/partials/_sidebar_customer.html:20
+#: templates/partials/_sidebar_staff.html:61 templates/portal/home.html:148
+#: templates/portal/rooms.html:119
+msgid "Logout"
+msgstr "تسجيل الخروج"
+
+#: templates/market/shop.html:164
+#, fuzzy
+#| msgid "Order during your session — the admin delivers it to your room."
+msgid "Order fresh coffee and snacks — we'll bring them straight to your room."
+msgstr "اطلب أثناء جلستك — يوصلها المسؤول إلى غرفتك."
+
+#: templates/market/shop.html:172 templates/worker_dashboard.html:24
+msgid "Pending orders"
+msgstr "طلبات معلّقة"
+
+#: templates/market/shop.html:174
+#, fuzzy
+#| msgid "Inactive"
+msgid "active"
+msgstr "غير مفعّلة"
+
+#: templates/market/shop.html:207
+msgid "All items"
+msgstr ""
+
+#: templates/market/shop.html:242
+msgid "left"
+msgstr "متبقٍ"
+
+#: templates/market/shop.html:249
+msgid "Buy"
+msgstr "شراء"
+
+#: templates/market/shop.html:260
+#, fuzzy
+#| msgid "Market sales"
+msgid "Market is restocking"
+msgstr "مبيعات المتجر"
+
+#: templates/market/shop.html:261
+msgid "Fresh snacks and drinks will be available shortly."
+msgstr "ستتوفر الوجبات الخفيفة والمشروبات قريبًا."
+
+#: templates/market/shop.html:264 templates/portal/rooms.html:283
+#, fuzzy
+#| msgid "My session"
+msgid "Back to my session"
+msgstr "جلستي"
+
+#: templates/market/shop.html:301
+msgid "Note for the admin"
+msgstr ""
+
+#: templates/market/shop.html:301 templates/portal/register.html:65
+#, fuzzy
+#| msgid "Note (optional)"
+msgid "optional"
+msgstr "ملاحظة (اختياري)"
+
+#: templates/market/shop.html:307
+msgid "e.g. 3 tea spoons of sugar, no ice"
+msgstr ""
+
+#: templates/market/shop.html:315
+msgid "Confirm order"
+msgstr "تأكيد الطلب"
+
+#: templates/partials/_sidebar_customer.html:5
+msgid "Customer navigation"
+msgstr "تنقل العملاء"
+
+#: templates/partials/_sidebar_staff.html:7
+msgid "Dashboard"
+msgstr "لوحة التحكم"
+
+#: templates/partials/_sidebar_staff.html:34 templates/reservations/list.html:6
+msgid "Reservations"
+msgstr "الحجوزات"
+
+#: templates/partials/_sidebar_staff.html:58
+msgid "Worker"
+msgstr "موظف"
+
+#: templates/portal/home.html:185
+msgid "Track your live room time, running bill, and recent requests."
+msgstr ""
+
+#: templates/portal/home.html:202
+msgid "Your subscription"
+msgstr ""
+
+#: templates/portal/home.html:206
+msgid "Valid until"
+msgstr ""
+
+#: templates/portal/home.html:210
+msgid "Hours left"
+msgstr ""
+
+#: templates/portal/home.html:227
+#, fuzzy
+#| msgid "started"
+msgid "Started"
+msgstr "بدأت"
+
+#: templates/portal/home.html:232
+#, fuzzy
+#| msgid "In the room"
+msgid "In room"
+msgstr "داخل الغرفة"
+
+#: templates/portal/home.html:247
+#, fuzzy
+#| msgid "Estimated bill"
+msgid "Estimated bill"
+msgstr "الفاتورة التقديرية"
+
+#: templates/portal/home.html:253
+msgid "Hourly rate"
+msgstr ""
+
+#: templates/portal/home.html:280
+#, fuzzy
+#| msgid "Order from the market"
+msgid "Order market"
+msgstr "اطلب من المتجر"
+
+#: templates/portal/home.html:281
+msgid "To your room"
+msgstr ""
+
+#: templates/portal/home.html:291 templates/worker_dashboard.html:7
+#, fuzzy
+#| msgid "Amount"
+msgid "Front desk"
+msgstr "المبلغ"
+
+#: templates/portal/home.html:292
+#, fuzzy
+#| msgid "Requested"
+msgid "Request help"
+msgstr "تاريخ الطلب"
+
+#: templates/portal/home.html:304
+#, fuzzy
+#| msgid "Pending approvals"
+msgid "Pending approval"
+msgstr "بانتظار الموافقة"
+
+#: templates/portal/home.html:309
+#, fuzzy
+#| msgid "No requests yet."
+msgid "Your request is in"
+msgstr "لا توجد طلبات بعد."
+
+#: templates/portal/home.html:311
+#, fuzzy, python-format
+#| msgid "The admin will approve shortly. Your timer starts when they do."
+msgid ""
+"\n"
+"            You requested <strong>%(room)s</strong> at <span class=\"tabular-"
+"nums\">%(time)s</span>. Your timer starts the moment the desk approves.\n"
+"            "
+msgstr "سيوافق المسؤول قريبًا. يبدأ مؤقتك عند الموافقة."
+
+#: templates/portal/home.html:318
+msgid "Cancel request"
+msgstr "إلغاء الطلب"
+
+#: templates/portal/home.html:333
+msgid "Ready to work?"
+msgstr "جاهز للعمل؟"
+
+#: templates/portal/home.html:335
+#, fuzzy
+#| msgid "The admin will approve shortly. Your timer starts when they do."
+msgid "Pick a room and the admin will start your timer when they approve."
+msgstr "سيوافق المسؤول قريبًا. يبدأ مؤقتك عند الموافقة."
+
+#: templates/portal/home.html:340
+#, fuzzy
+#| msgid "New room"
+msgid "Browse rooms"
+msgstr "غرفة جديدة"
+
+#: templates/portal/home.html:352
+msgid "Live timer"
+msgstr "مؤقت مباشر"
+
+#: templates/portal/home.html:353
+#, fuzzy
+#| msgid "Watch your exact minutes and running bill in real time."
+msgid "Track exact minutes and running bill in real time."
+msgstr "تابع دقائقك وفاتورتك في الوقت الفعلي."
+
+#: templates/portal/home.html:361
+msgid "In-room delivery"
+msgstr "توصيل إلى الغرفة"
+
+#: templates/portal/home.html:362
+#, fuzzy
+#| msgid "Order specialty coffee and snacks straight to your table."
+msgid "Order drinks & snacks straight to your room."
+msgstr "اطلب القهوة والوجبات الخفيفة مباشرة إلى طاولتك."
+
+#: templates/portal/home.html:370
+msgid "Simple billing"
+msgstr "فواتير بسيطة"
+
+#: templates/portal/home.html:371
+msgid "Transparent hourly rates with front-desk check-out."
+msgstr "أسعار ساعية واضحة مع تسجيل الخروج في الاستقبال."
+
+#: templates/portal/home.html:380
+#, fuzzy
+#| msgid "Room requests"
+msgid "Recent requests"
+msgstr "طلبات الغرف"
+
+#: templates/portal/home.html:402
+msgid "No requests yet."
+msgstr "لا توجد طلبات بعد."
+
+#: templates/portal/home.html:420
+msgid "Front desk notified"
+msgstr ""
+
+#: templates/portal/home.html:421
+msgid "Someone will be at your room shortly."
+msgstr ""
+
+#: templates/portal/home.html:424
+msgid "Dismiss"
+msgstr ""
+
+#: templates/portal/login.html:6 templates/portal/login.html:19
+#, fuzzy
+#| msgid "Customer"
+msgid "Customer login"
+msgstr "العميل"
+
+#: templates/portal/login.html:22
+msgid "Sign in with your phone number and 6-digit code."
+msgstr "سجّل الدخول برقم هاتفك ورمز مكوَّن من 6 أرقام."
+
+#: templates/portal/login.html:52
+msgid "The 6-digit code you received when you signed up."
+msgstr "الرمز المكوَّن من 6 أرقام الذي تلقيته عند التسجيل."
+
+#: templates/portal/login.html:62 templates/portal/register.html:89
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: templates/portal/login.html:67
+msgid "New here?"
+msgstr "أول مرة هنا؟"
+
+#: templates/portal/login.html:69
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+#: templates/portal/login.html:74 templates/portal/register.html:94
+msgid "Staff?"
+msgstr "موظف؟"
+
+#: templates/portal/login.html:76 templates/portal/register.html:96
+msgid "Use the staff login"
+msgstr "استخدم دخول الموظفين"
+
+#: templates/portal/login.html:81
+#, fuzzy
+#| msgid "Contact the front desk"
+msgid "Lost your code? Contact the front desk to reset it."
+msgstr "تواصل مع الاستقبال"
+
+#: templates/portal/register.html:6 templates/portal/register.html:82
+msgid "Create account"
+msgstr "إنشاء حساب"
+
+#: templates/portal/register.html:19
+msgid "Create your account"
+msgstr "إنشاء حسابك"
+
+#: templates/portal/register.html:22
+msgid "Sign up to request rooms and order from the market."
+msgstr "سجّل لطلب الغرف والشراء من المتجر."
+
+#: templates/portal/register.html:52
+msgid "You'll use this phone number to log in."
+msgstr "ستستخدم رقم الهاتف هذا لتسجيل الدخول."
+
+#: templates/portal/register.html:77
+msgid "What happens next:"
+msgstr "ما يحدث لاحقًا:"
+
+#: templates/portal/register.html:78
+msgid ""
+"We'll generate a 6-digit login code for you. Save it — you'll need it "
+"together with your phone number to sign in."
+msgstr ""
+
+#: templates/portal/register.html:87
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+#: templates/portal/rooms.html:162
+msgid "Compare spaces, preview your estimated total, and request in one tap."
+msgstr ""
+
+#: templates/portal/rooms.html:170
+msgid "All spaces"
+msgstr ""
+
+#: templates/portal/rooms.html:174
+msgid "Solo Focus"
+msgstr ""
+
+#: templates/portal/rooms.html:178
+msgid "Meetings (6+)"
+msgstr ""
+
+#: templates/portal/rooms.html:201
+#, fuzzy
+#| msgid "Available"
+msgid "Available now"
+msgstr "متاحة"
+
+#: templates/portal/rooms.html:205
+msgid "seats"
+msgstr ""
+
+#: templates/portal/rooms.html:229
+msgid "Estimate"
+msgstr ""
+
+#: templates/portal/rooms.html:256
+msgid "Add note for desk"
+msgstr ""
+
+#: templates/portal/rooms.html:259
+msgid "e.g. Need HDMI adapter or extra chair"
+msgstr ""
+
+#: templates/portal/rooms.html:265
+msgid "Request this room"
+msgstr "اطلب هذه الغرفة"
+
+#: templates/portal/rooms.html:279
+#, fuzzy
+#| msgid "No rooms available right now."
+msgid "No rooms available right now"
+msgstr "لا توجد غرف متاحة الآن."
+
+#: templates/portal/rooms.html:280
+msgid ""
+"All private rooms are currently in session. Check back in a few minutes."
+msgstr ""
+
+#: templates/reservations/confirm_cancel.html:9
+msgid "Yes, cancel"
+msgstr ""
+
+#: templates/reservations/confirm_cancel.html:10
+msgid "Back"
+msgstr "رجوع"
+
+#: templates/reservations/list.html:7
+msgid "New reservation"
+msgstr "حجز جديد"
+
+#: templates/reservations/list.html:11
+msgid "When"
+msgstr "الموعد"
+
+#: templates/reservations/list.html:11
+msgid "Minutes"
+msgstr "دقائق"
+
+#: templates/reservations/list.html:33
+msgid "No reservations yet."
+msgstr "لا توجد حجوزات بعد."
+
+#: templates/rooms/confirm_delete.html:2
+#, fuzzy
+#| msgid "Delete"
+msgid "Delete room"
+msgstr "حذف"
+
+#: templates/rooms/confirm_delete.html:9
+msgid "This room can't be deleted because it still has active references:"
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:14
+msgid "active session(s) — the customer is currently in the room."
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:17
+#, fuzzy
+#| msgid "New reservation"
+msgid "pending reservation(s)."
+msgstr "حجز جديد"
+
+#: templates/rooms/confirm_delete.html:20
+msgid "active recurring booking group(s)."
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:25
+msgid ""
+"You can archive the room instead. Archiving keeps all invoices, sessions, "
+"and booking history intact but hides the room from customers and the check-"
+"in form."
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:31
+#, fuzzy
+#| msgid "Request this room"
+msgid "Archive this room"
+msgstr "اطلب هذه الغرفة"
+
+#: templates/rooms/confirm_delete.html:40
+msgid "This action cannot be undone."
+msgstr "لا يمكن التراجع عن هذا الإجراء."
+
+#: templates/rooms/confirm_delete.html:41
+msgid ""
+"Any historical sessions, invoices, or reservations tied to this room will "
+"prevent the delete."
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:45
+msgid "Delete permanently"
+msgstr ""
+
+#: templates/rooms/confirm_delete.html:48
+#, fuzzy
+#| msgid "Active sessions"
+msgid "Archive instead"
+msgstr "الجلسات النشطة"
+
+#: templates/rooms/list.html:7
+msgid "New room"
+msgstr "غرفة جديدة"
+
+#: templates/rooms/list.html:11
+msgid "Capacity"
+msgstr "السعة"
+
+#: templates/rooms/list.html:20
+msgid "Occupied"
+msgstr "مشغولة"
+
+#: templates/rooms/list.html:22
+msgid "Available"
+msgstr "متاحة"
+
+#: templates/rooms/list.html:30
+msgid "No rooms yet."
+msgstr "لا توجد غرف بعد."
+
+#: templates/sessions/active.html:24
+#, fuzzy
+#| msgid "Estimated bill"
+msgid "Est. bill"
+msgstr "الفاتورة التقديرية"
+
+#: templates/sessions/active.html:36 templates/worker_dashboard.html:123
+#, fuzzy
+#| msgid "No active session"
+msgid "No active sessions."
+msgstr "لا توجد جلسة نشطة"
+
+#: templates/sessions/active.html:38
+msgid "Customers will appear here once they've been checked in."
+msgstr ""
+
+#: templates/sessions/check_in.html:7
+msgid "Start a walk-in or member session"
+msgstr ""
+
+#: templates/sessions/check_in.html:9
+msgid "Select a customer and an available room to begin billing immediately."
+msgstr ""
+
+#: templates/sessions/check_in.html:13 templates/worker_dashboard.html:127
+#, fuzzy
+#| msgid "No active session"
+msgid "View active sessions"
+msgstr "لا توجد جلسة نشطة"
+
+#: templates/sessions/check_in.html:64
+msgid "Not in the list?"
+msgstr "غير موجود في القائمة؟"
+
+#: templates/sessions/check_in.html:66
+#, fuzzy
+#| msgid "New customer"
+msgid "Register customer"
+msgstr "عميل جديد"
+
+#: templates/sessions/check_in.html:75
+#, fuzzy
+#| msgid "Total customers"
+msgid "— Select a room —"
+msgstr "إجمالي العملاء"
+
+#: templates/sessions/check_in.html:78
+#, fuzzy
+#| msgid "Occupied"
+msgid "occupied"
+msgstr "مشغولة"
+
+#: templates/sessions/check_in.html:82
+#, fuzzy
+#| msgid "No rooms available right now."
+msgid "No rooms with free capacity right now"
+msgstr "لا توجد غرف متاحة الآن."
+
+#: templates/sessions/check_in.html:87
+msgid ""
+"Only rooms with free capacity are shown. The numbers show current occupancy."
+msgstr ""
+
+#: templates/sessions/check_out_confirm.html:10
+msgid "Confirm check-out"
+msgstr "تأكيد تسجيل الخروج"
+
+#: templates/worker_dashboard.html:2
+#, fuzzy
+#| msgid "Dashboard"
+msgid "Worker dashboard"
+msgstr "لوحة التحكم"
+
+#: templates/worker_dashboard.html:9
+msgid "Your daily tasks: check-ins, pending requests, market orders."
+msgstr "مهامك اليومية: تسجيل الدخول، الطلبات المعلقة، طلبات المتجر."
+
+#: templates/worker_dashboard.html:13
+#, fuzzy
+#| msgid "New customer"
+msgid "Check-in customer"
+msgstr "عميل جديد"
+
+#: templates/worker_dashboard.html:20
+#, fuzzy
+#| msgid "No pending requests."
+msgid "Pending requests"
+msgstr "لا توجد طلبات معلّقة."
+
+#: templates/worker_dashboard.html:35
+#, fuzzy
+#| msgid "Pending approvals"
+msgid "Room requests waiting for approval"
+msgstr "بانتظار الموافقة"
+
+#: templates/worker_dashboard.html:43
+msgid "wants"
+msgstr "يريد"
+
+#: templates/worker_dashboard.html:48
+msgid "Approve & check-in"
+msgstr "موافقة وتسجيل الدخول"
+
+#: templates/worker_dashboard.html:59
+#, fuzzy
+#| msgid "No pending requests."
+msgid "No pending room requests."
+msgstr "لا توجد طلبات معلّقة."
+
+#: templates/worker_dashboard.html:63
+#, fuzzy
+#| msgid "Cancel request"
+msgid "View all requests"
+msgstr "إلغاء الطلب"
+
+#: templates/worker_dashboard.html:69
+#, fuzzy
+#| msgid "Market orders"
+msgid "Market orders to fulfill"
+msgstr "طلبات المتجر"
+
+#: templates/worker_dashboard.html:98
+msgid "View order queue"
+msgstr "عرض قائمة الطلبات"
+
+#: templates/worker_dashboard.html:112
+#, fuzzy
+#| msgid "started"
+msgid "started"
+msgstr "بدأت"
+
+#~ msgid "Covered by"
+#~ msgstr "مغطى بواسطة"
+
+#, fuzzy
+#~| msgid "Customer"
+#~ msgid "Customer account"
+#~ msgstr "العميل"
+
+#~ msgid "Rate"
+#~ msgstr "السعر"
+
+#~ msgid "Need help?"
+#~ msgstr "تحتاج مساعدة؟"
+
+#~ msgid "Contact the front desk"
+#~ msgstr "تواصل مع الاستقبال"
+
+#~ msgid "Usually approved within 2 minutes."
+#~ msgstr "يتم القبول عادةً خلال دقيقتين."
+
+#~ msgid "What's included?"
+#~ msgstr "ما المتضمَّن؟"
+
+#, fuzzy
+#~| msgid "Pick a room, the admin approves it in minutes."
+#~ msgid "Pick a room and a time slot, the admin approves it in minutes."
+#~ msgstr "اختر غرفة، يوافق المسؤول خلال دقائق."
+
+#~ msgid "people"
+#~ msgstr "أشخاص"
+
+#, fuzzy
+#~| msgid "First hour"
+#~ msgid "first hour"
+#~ msgstr "الساعة الأولى"
+
+#, fuzzy
+#~| msgid "Additional"
+#~ msgid "each additional"
+#~ msgstr "إضافي"
+
+#, fuzzy
+#~| msgid "No rooms available right now."
+#~ msgid "No available slots today"
+#~ msgstr "لا توجد غرف متاحة الآن."
+
+#~ msgid "Check back in a few minutes as guests check out."
+#~ msgstr "تحقق بعد بضع دقائق بعد مغادرة الضيوف."
+
+#, fuzzy
+#~| msgid "Available rooms"
+#~ msgid "Select an available room…"
+#~ msgstr "الغرف المتاحة"
+
+#~ msgid "Please enter your full name."
+#~ msgstr "الرجاء إدخال الاسم الكامل."
+
+#~ msgid "Password must be at least 8 characters."
+#~ msgstr "يجب أن تكون كلمة المرور ٨ أحرف على الأقل."
+
+#~ msgid "Passwords do not match."
+#~ msgstr "كلمتا المرور غير متطابقتين."
+
+#, fuzzy
+#~| msgid "Confirm order"
+#~ msgid "Confirm your order"
+#~ msgstr "تأكيد الطلب"
+
+#~ msgid "Customer portal"
+#~ msgstr "بوابة العملاء"
+
+#~ msgid "Username"
+#~ msgstr "اسم المستخدم"
+
+#~ msgid "Password"
+#~ msgstr "كلمة المرور"
+
+#~ msgid "this is your login"
+#~ msgstr "هذا هو اسم الدخول"
+
+#~ msgid "We'll use this exact name when you log in — keep it memorable."
+#~ msgstr "سنستخدم هذا الاسم بالضبط عند تسجيل الدخول — احتفظ به."
+
+#~ msgid "Any password works, as long as it's at least 8 characters."
+#~ msgstr "أي كلمة مرور مقبولة بشرط أن تكون ٨ أحرف على الأقل."
+
+#, fuzzy
+#~| msgid "Confirm order"
+#~ msgid "Confirm password"
+#~ msgstr "تأكيد الطلب"
+
+#~ msgid "Spacio"
+#~ msgstr "سباسيو"
+
+#~ msgid "Nothing in the market right now."
+#~ msgstr "لا يوجد شيء في المتجر حاليًا."
+
+#~ msgid "You're about to order:"
+#~ msgstr "أنت على وشك طلب:"
+
+#~ msgid "Check-out is handled by the admin at the front desk."
+#~ msgstr "تسجيل الخروج يتم بواسطة المسؤول في الاستقبال."
+
+#~ msgid "Hi,"
+#~ msgstr "مرحبًا،"
+
+#~ msgid "Welcome to Spacio."
+#~ msgstr "أهلاً بك في سباسيو."
+
+#~ msgid "Pick a room and request to be checked in."
+#~ msgstr "اختر غرفة واطلب تسجيل الدخول."
+
+#~ msgid "e.g. deliver to Meeting Room A"
+#~ msgstr "مثال: التوصيل إلى غرفة الاجتماعات أ"
+
+#~ msgid "Order history"
+#~ msgstr "سجل الطلبات"
+
+#, fuzzy
+#~| msgid "Fulfill"
+#~ msgid "Fulfilled"
+#~ msgstr "تنفيذ"
+
+#~ msgid "No orders yet."
+#~ msgstr "لا توجد طلبات بعد."

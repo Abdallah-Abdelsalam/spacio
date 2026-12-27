@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}Mark paid{% endblock %}
+{% block content %}
+<h2>Mark invoice {{ invoice.number }} as paid</h2>
+<form method="post" class="card" style="padding:24px; max-width:520px;">{% csrf_token %}
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Payment method" %}</label>
+    <select name="method" class="form-select">
+      <option value="cash">{% trans "Cash" %}</option><option value="card">{% trans "Card" %}</option><option value="other">{% trans "Other" %}</option>
+    </select>
+  </div>
+  <button class="btn btn-success">Confirm payment of {{ invoice.balance }} EGP</button>
+</form>
+{% endblock %}

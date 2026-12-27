@@ -1,0 +1,118 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <title>{% trans "Create account" %} — Spacio.</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'css/spacio.css' %}" rel="stylesheet">
+</head>
+<body class="auth-body">
+  <div class="auth-card" style="max-width: 480px; width: 100%;">
+    <div style="padding: 32px;">
+
+      <div class="brand">Spacio<span>.</span></div>
+      <h3 style="text-align:center; font-weight:600; margin:0 0 6px;">
+        {% trans "Create your account" %}
+      </h3>
+      <p style="text-align:center; margin:0 0 24px; font-size:13px; color:var(--on-surface-muted);">
+        {% trans "Sign up to request rooms and order from the market." %}
+      </p>
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-error" style="margin-bottom:16px;">
+          {% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label" for="{{ form.full_name.id_for_label }}">
+            {% trans "Full name" %}
+          </label>
+          {{ form.full_name }}
+          {% if form.full_name.errors %}
+            <div style="color:var(--danger-text); font-size:12px; margin-top:4px;">
+              {{ form.full_name.errors|striptags }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label" for="{{ form.phone.id_for_label }}">
+            {% trans "Phone number" %} *
+          </label>
+          {{ form.phone }}
+          <div class="form-text">
+            {% trans "You'll use this phone number to log in." %}
+          </div>
+          {% if form.phone.errors %}
+            <div style="color:var(--danger-text); font-size:12px; margin-top:4px;">
+              {{ form.phone.errors|striptags }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label" for="{{ form.email.id_for_label }}">
+            {% trans "Email" %}
+            <span style="font-weight:400; color:var(--on-surface-muted);">
+              ({% trans "optional" %})
+            </span>
+          </label>
+          {{ form.email }}
+          {% if form.email.errors %}
+            <div style="color:var(--danger-text); font-size:12px; margin-top:4px;">
+              {{ form.email.errors|striptags }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div style="background: var(--primary-tint); border: 1px solid #BFDBFE; border-radius: 8px; padding: 12px 14px; margin-bottom: 20px; font-size: 12px; color: #1E40AF;">
+          <strong>{% trans "What happens next:" %}</strong>
+          {% trans "We'll generate a 6-digit login code for you. Save it — you'll need it together with your phone number to sign in." %}
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%; height:44px; font-size:14px;">
+          {% trans "Create account" %}
+        </button>
+      </form>
+
+      <p style="text-align:center; margin-top:20px; font-size:12px; color:var(--on-surface-muted);">
+        {% trans "Already have an account?" %}
+        <a href="{% url 'portal:login' %}" style="color:var(--primary); text-decoration:none; font-weight:600;">
+          {% trans "Sign in" %} →
+        </a>
+      </p>
+
+      <p style="text-align:center; margin-top:8px; font-size:12px; color:var(--on-surface-muted);">
+        {% trans "Staff?" %}
+        <a href="{% url 'accounts:login' %}" style="color:var(--primary); text-decoration:none; font-weight:600;">
+          {% trans "Use the staff login" %} →
+        </a>
+      </p>
+
+      <div style="text-align:center; margin-top:16px;">
+        <form method="post" action="{% url 'set_language' %}" style="display:inline;">{% csrf_token %}
+          {% get_current_language as CL %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <select name="language" onchange="this.form.submit()"
+                  style="height:28px; padding:0 8px; border:1px solid var(--border); border-radius:6px; font-size:12px; background:var(--surface); color:var(--on-surface);">
+            <option value="en" {% if CL == 'en' %}selected{% endif %}>English</option>
+            <option value="ar" {% if CL == 'ar' %}selected{% endif %}>العربية</option>
+          </select>
+        </form>
+      </div>
+
+    </div>
+  </div>
+<footer style="padding:24px 16px; text-align:center; font-size:11px; color:#64748B; letter-spacing:0.3px;">
+  Powered by <span style="font-weight:600; color:#1F6FEB;">Brandryze</span>
+</footer>
+</body>
+</html>

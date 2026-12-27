@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% load humanize i18n %}
+{% block title %}Dashboard — Spacio.{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+{# ---------- Low-stock ingredients alert ---------- #}
+{% if low_stock_ingredients %}
+<div class="card" style="padding:20px; margin-bottom:24px; border-left:4px solid var(--danger); background:#FFF7F7;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:12px; flex-wrap:wrap;">
+    <div>
+      <h3 style="margin:0; color:var(--danger-text); font-size:18px;">
+        ⚠ {% trans "Low stock alert" %}
+      </h3>
+      <p class="muted" style="margin:4px 0 0; font-size:13px;">
+        {% trans "These ingredients are running low and should be restocked soon." %}
+      </p>
+    </div>
+    <a href="{% url 'market:ingredients' %}" class="btn btn-sm btn-outline-danger">
+      {% trans "Go to ingredients" %} →
+    </a>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px;">
+    {% for ing in low_stock_ingredients %}
+      <div style="padding:12px; background:#FFFFFF; border:1px solid #FECACA; border-radius:8px;">
+        <div style="font-size:12px; color:var(--on-surface-muted); text-transform:uppercase; letter-spacing:0.4px;">
+          {{ ing.get_unit_display }}
+        </div>
+        <div style="font-size:15px; font-weight:600; margin-top:2px;">
+          {{ ing.name }}
+        </div>
+        <div style="margin-top:6px; font-size:13px; font-variant-numeric: tabular-nums;">
+          <span style="color:var(--danger-text); font-weight:600;">{{ ing.stock_quantity }}</span>
+          <span class="muted">/ {{ ing.reorder_threshold }} {{ ing.unit }} min</span>
+        </div>
+        <form method="post" action="{% url 'market:ingredient_restock' ing.pk %}" style="margin-top:8px; display:flex; gap:4px;">
+          {% csrf_token %}
+          <input name="amount" type="number" step="0.01" min="0.01" placeholder="+"
+                 class="form-control" style="height:28px; padding:0 6px; font-size:12px;">
+          <button class="btn btn-sm btn-primary" style="height:28px; padding:0 8px; font-size:12px;">
+            {% trans "Restock" %}
+          </button>
+        </form>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{# ---------- existing KPI cards below ---------- #}
+
+
+{# ---------- Pending approvals widget ---------- #}
+{% if pending_requests or pending_orders %}
+<section class="card" style="padding:24px; margin-bottom:24px; border-left:4px solid var(--warning);">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+    <div>
+      <h3 style="margin:0;">{% trans "Pending approvals" %}</h3>
+      <p class="muted" style="margin:4px 0 0; font-size:12px;">
+        {{ pending_requests_count }} room request{{ pending_requests_count|pluralize }} ·
+        {{ pending_orders_count }} market order{{ pending_orders_count|pluralize }}
+      </p>
+    </div>
+    <a href="{% url 'customers:requests' %}" class="btn btn-outline-secondary btn-sm">View all</a>
+  </div>
+
+  {% if pending_requests %}
+    <h4 style="margin:0 0 8px; font-size:14px; color:var(--on-surface-muted); text-transform:uppercase; letter-spacing:0.4px;">{% trans "Room requests" %}</h4>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;">
+      {% for r in pending_requests %}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:var(--canvas); border-radius:8px; flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <div style="font-weight:600;">{{ r.customer.full_name }} → {{ r.room.name }}</div>
+            <div class="muted" style="font-size:12px;">{{ r.created_at|date:"H:i" }}{% if r.note %} · {{ r.note }}{% endif %}</div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <form method="post" action="{% url 'customers:request_approve' r.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-success btn-sm">Approve &amp; start timer</button>
+            </form>
+            <form method="post" action="{% url 'customers:request_reject' r.pk %}" style="margin:0; display:flex; gap:4px;">{% csrf_token %}
+              <input name="reason" placeholder="{% trans "Reason" %}" class="form-control" style="height:30px; max-width:140px; font-size:12px;">
+              <button class="btn btn-outline-danger btn-sm">{% trans "Reject" %}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if pending_orders %}
+    <h4 style="margin:0 0 8px; font-size:14px; color:var(--on-surface-muted); text-transform:uppercase; letter-spacing:0.4px;">{% trans "Market orders" %}</h4>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      {% for o in pending_orders %}
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; background:var(--canvas); border-radius:8px; flex-wrap:wrap;">
+          <div style="min-width:0;">
+            <div style="font-weight:600;">{{ o.customer.full_name }} — {{ o.total_amount }} EGP</div>
+            <div class="muted" style="font-size:12px;">
+              {% for l in o.lines.all %}{{ l.quantity }} × {{ l.product.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+              · {{ o.created_at|date:"H:i" }}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <form method="post" action="{% url 'market:order_fulfill' o.pk %}" style="margin:0;">{% csrf_token %}
+              <button class="btn btn-success btn-sm">{% trans "Fulfill" %}</button>
+            </form>
+            <form method="post" action="{% url 'market:order_reject' o.pk %}" style="margin:0; display:flex; gap:4px;">{% csrf_token %}
+              <input name="reason" placeholder="{% trans "Reason" %}" class="form-control" style="height:30px; max-width:140px; font-size:12px;">
+              <button class="btn btn-outline-danger btn-sm">{% trans "Reject" %}</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+{# ---------- KPI cards ---------- #}
+<section aria-label="Key metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:16px;">
+  <!-- Cash today -->
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Cash today" %}</div>
+    <div class="kpi-value">{{ cash_today|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <!-- Card today -->
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Card today" %}</div>
+    <div class="kpi-value">{{ card_today|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Total revenue" %}</div>
+    <div class="kpi-value">{{ total_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Today's revenue" %}</div>
+    <div class="kpi-value">{{ today_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Active sessions" %}</div>
+    <div class="kpi-value">{{ active_count }}<span class="kpi-unit">sessions</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Total customers" %}</div>
+    <div class="kpi-value">{{ total_customers }}<span class="kpi-unit">customers</span></div>
+  </div>
+</section>
+
+<section aria-label="Room & market metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Available rooms" %}</div>
+    <div class="kpi-value is-success">{{ available_rooms }}<span class="kpi-unit">rooms</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Occupied rooms" %}</div>
+    <div class="kpi-value is-danger">{{ occupied_rooms }}<span class="kpi-unit">rooms</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Market revenue" %}</div>
+    <div class="kpi-value">{{ market_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Market today" %}</div>
+    <div class="kpi-value">{{ market_today|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+</section>
+
+{# ---------- Revenue over time ---------- #}
+<section class="card" style="margin-bottom:24px; padding:24px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+    <div>
+      <h3 style="margin:0;">{% trans "Revenue — last 30 days" %}</h3>
+      <p class="muted" style="margin:4px 0 0; font-size:12px;">Room + market, in EGP</p>
+    </div>
+    <div style="display:flex; gap:16px; font-size:12px;">
+      <span style="display:flex; align-items:center; gap:6px;">
+        <span style="width:10px; height:10px; border-radius:50%; background:#1F6FEB;"></span>{% trans "Rooms" %}
+      </span>
+      <span style="display:flex; align-items:center; gap:6px;">
+        <span style="width:10px; height:10px; border-radius:50%; background:#15803D;"></span>{% trans "Market" %}
+      </span>
+    </div>
+  </div>
+  {% if chart_room_values or chart_market_values %}
+  <div class="chart-wrap">
+    <canvas id="revenueChart"></canvas>
+  </div>
+  {% else %}
+  <div style="height:280px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--on-surface-muted);">
+    <p style="margin:0; font-weight:600;">{% trans "No revenue yet" %}</p>
+    <p style="margin:4px 0 0; font-size:12px;">Complete a check-out or fulfill a market order to see revenue here.</p>
+  </div>
+  {% endif %}
+</section>
+
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px; margin-bottom:24px;">
+  <section class="card" style="padding:24px;">
+    <h3 style="margin:0 0 4px;">{% trans "Revenue by room" %}</h3>
+    <p class="muted" style="margin:0 0 16px; font-size:12px;">All-time room sales</p>
+    {% if room_sales_values %}
+    <div class="chart-wrap chart-wrap-sm">
+      <canvas id="roomSalesChart"></canvas>
+    </div>
+    {% else %}
+    <div style="height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--on-surface-muted);">
+      <p style="margin:0; font-weight:600;">{% trans "No room revenue yet" %}</p>
+      <p style="margin:4px 0 0; font-size:12px;">Close a session to see revenue per room.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="card" style="padding:24px;">
+    <h3 style="margin:0 0 4px;">{% trans "Market sales" %}</h3>
+    <p class="muted" style="margin:0 0 16px; font-size:12px;">Top products by revenue</p>
+    {% if product_sales_values %}
+    <div class="chart-wrap chart-wrap-sm">
+      <canvas id="productSalesChart"></canvas>
+    </div>
+    {% else %}
+    <div style="height:260px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--on-surface-muted);">
+      <p style="margin:0; font-weight:600;">{% trans "No market sales yet" %}</p>
+      <p style="margin:4px 0 0; font-size:12px;">Fulfill a market order to see product revenue.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+{# ---------- Recent activity ---------- #}
+<section class="card" style="overflow:hidden;">
+  <div style="padding:16px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+    <h3 style="margin:0;">{% trans "Recent activity" %}</h3>
+    <a href="{% url 'attendance:active' %}" style="color:var(--primary); font-size:12px; font-weight:600; text-decoration:none;">View active sessions →</a>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Reference" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Room" %}</th><th>{% trans "Check-in" %}</th><th>{% trans "Check-out" %}</th><th class="text-end">{% trans "Status" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for s in recent_sessions %}
+        <tr>
+          <td class="tabular">{{ s.reference }}</td>
+          <td><strong>{{ s.customer.full_name }}</strong></td>
+          <td class="muted">{{ s.room.name }}</td>
+          <td class="muted tabular">{{ s.check_in|date:"H:i" }}</td>
+          <td class="muted tabular">{{ s.check_out|date:"H:i"|default:"—" }}</td>
+          <td class="text-end">
+            {% if s.status == 'active' %}<span class="badge bg-success">{% trans "Active" %}</span>
+            {% else %}<span class="badge bg-secondary">{% trans "Completed" %}</span>{% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="muted" style="text-align:center; padding:32px;">{% trans "No sessions yet." %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ chart_room_values|json_script:"chart-room-values" }}
+{{ chart_market_values|json_script:"chart-market-values" }}
+{{ room_sales_labels|json_script:"room-sales-labels" }}
+{{ room_sales_values|json_script:"room-sales-values" }}
+{{ product_sales_labels|json_script:"product-sales-labels" }}
+{{ product_sales_values|json_script:"product-sales-values" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (typeof Chart === "undefined") {
+    console.error("[Spacio] Chart.js is not loaded.");
+    return;
+  }
+
+  const isRTL = document.documentElement.getAttribute("dir") === "rtl";
+  const textColor = "#6B7280";
+  const gridColor = "#E5E7EB";
+
+  const axisX = {
+    grid: { display: false },
+    ticks: {
+      maxTicksLimit: 6,
+      color: textColor,
+      align: isRTL ? "end" : "center",
+      crossAlign: isRTL ? "far" : "near",
+    },
+  };
+  const axisY = {
+    beginAtZero: true,
+    grid: { color: gridColor },
+    ticks: { color: textColor, callback: (v) => Number(v).toLocaleString() },
+    position: isRTL ? "right" : "left",
+  };
+
+  function readJson(id) {
+    const el = document.getElementById(id);
+    if (!el) return [];
+    try { return JSON.parse(el.textContent || "[]"); } catch (e) { return []; }
+  }
+  function sum(a) { return a.reduce((x, y) => x + (Number(y) || 0), 0); }
+
+  const labels     = readJson("chart-labels");
+  const roomValues = readJson("chart-room-values");
+  const marketValues = readJson("chart-market-values");
+  const roomLabels = readJson("room-sales-labels");
+  const roomTotals = readJson("room-sales-values");
+  const prodLabels = readJson("product-sales-labels");
+  const prodTotals = readJson("product-sales-values");
+
+  const money = (v) =>
+    Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " EGP";
+
+  function chartOpts() {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          rtl: isRTL,
+          textDirection: isRTL ? "rtl" : "ltr",
+          callbacks: { label: (c) => (c.dataset.label || "") + ": " + money(c.parsed.y) },
+        },
+      },
+      scales: { x: axisX, y: axisY },
+    };
+  }
+
+  function paintEmpty(canvas, message) {
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width  = canvas.clientWidth  || 400;
+    const h = canvas.height = canvas.clientHeight || 220;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#9CA3AF";
+    ctx.font = "600 14px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(message, w / 2, h / 2);
+  }
+
+  const charts = [];
+
+  const revC = document.getElementById("revenueChart");
+  if (revC) {
+    if (sum(roomValues) === 0 && sum(marketValues) === 0) {
+      paintEmpty(revC, isRTL ? "لا توجد إيرادات في آخر ٣٠ يومًا" : "No revenue in the last 30 days");
+    } else {
+      charts.push(new Chart(revC, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: isRTL ? "غرف" : "Rooms", data: roomValues,
+              borderColor: "#1F6FEB", backgroundColor: "rgba(31,111,235,0.10)",
+              borderWidth: 2, tension: 0.3, pointRadius: 0, fill: true },
+            { label: isRTL ? "متجر" : "Market", data: marketValues,
+              borderColor: "#15803D", backgroundColor: "rgba(21,128,61,0.08)",
+              borderWidth: 2, tension: 0.3, pointRadius: 0, fill: true },
+          ],
+        },
+        options: chartOpts(),
+      }));
+    }
+  }
+
+  const roomC = document.getElementById("roomSalesChart");
+  if (roomC) {
+    if (roomLabels.length === 0 || sum(roomTotals) === 0) {
+      paintEmpty(roomC, isRTL ? "لا توجد إيرادات غرف بعد" : "No room revenue yet");
+    } else {
+      charts.push(new Chart(roomC, {
+        type: "bar",
+        data: {
+          labels: roomLabels,
+          datasets: [{
+            label: isRTL ? "إيرادات الغرف" : "Room revenue",
+            data: roomTotals,
+            backgroundColor: "#1F6FEB",
+            borderRadius: 6,
+            maxBarThickness: 42,
+          }],
+        },
+        options: chartOpts(),
+      }));
+    }
+  }
+
+  const prodC = document.getElementById("productSalesChart");
+  if (prodC) {
+    if (prodLabels.length === 0 || sum(prodTotals) === 0) {
+      paintEmpty(prodC, isRTL ? "لا توجد مبيعات متجر بعد" : "No market sales yet");
+    } else {
+      charts.push(new Chart(prodC, {
+        type: "bar",
+        data: {
+          labels: prodLabels,
+          datasets: [{
+            label: isRTL ? "إيرادات المتجر" : "Market revenue",
+            data: prodTotals,
+            backgroundColor: "#15803D",
+            borderRadius: 6,
+            maxBarThickness: 42,
+          }],
+        },
+        options: chartOpts(),
+      }));
+    }
+  }
+
+  // Force a resize after fonts & RTL layout settle, and on window resize.
+  const resizeAll = () => charts.forEach((c) => { try { c.resize(); } catch (e) {} });
+  setTimeout(resizeAll, 50);
+  setTimeout(resizeAll, 300);
+  window.addEventListener("resize", () => { clearTimeout(window.__spacioChartResize); window.__spacioChartResize = setTimeout(resizeAll, 120); });
+});
+</script>
+{% endblock %}

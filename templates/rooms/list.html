@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}Rooms{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Rooms" %}</h2>
+  <a href="{% url 'rooms:create' %}" class="btn btn-primary">{% trans "New room" %}</a>
+</div>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Capacity" %}</th><th>{% trans "First hour" %}</th><th>{% trans "Additional" %}</th><th class="text-end">{% trans "Status" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rooms %}
+      <tr>
+        <td><strong>{{ r.name }}</strong></td>
+        <td class="tabular">{{ r.capacity }}</td>
+        <td class="tabular">{{ r.first_hour_price }} EGP</td>
+        <td class="tabular">{{ r.additional_hour_price }} EGP</td>
+        <td class="text-end">
+          {% if r.is_occupied %}<span class="badge bg-danger">{% trans "Occupied" %}</span>
+          {% elif not r.is_active %}<span class="badge bg-secondary">{% trans "Inactive" %}</span>
+          {% else %}<span class="badge bg-success">{% trans "Available" %}</span>{% endif %}
+        </td>
+        <td class="text-end">
+          <a href="{% url 'rooms:edit' r.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+          <a href="{% url 'rooms:delete' r.pk %}" class="btn btn-sm btn-outline-danger">{% trans "Delete" %}</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:32px;">{% trans "No rooms yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

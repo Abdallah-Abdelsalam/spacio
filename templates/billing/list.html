@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load humanize i18n %}
+{% block page_title %}Invoices{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Invoices" %}</h2>
+  <a href="{% url 'billing:export' %}" class="btn btn-outline-secondary">{% trans "Export CSV" %}</a>
+</div>
+<form method="get" style="display:flex; gap:8px; margin-bottom:16px;">
+  <select name="status" class="form-select" style="max-width:200px;">
+    <option value="">All statuses</option>
+    <option value="unpaid" {% if request.GET.status == 'unpaid' %}selected{% endif %}>Unpaid</option>
+    <option value="partial" {% if request.GET.status == 'partial' %}selected{% endif %}>Partial</option>
+    <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>{% trans "Paid" %}</option>
+  </select>
+  <button class="btn btn-outline-secondary">{% trans "Filter" %}</button>
+</form>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Room" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th class="text-end">{% trans "Status" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr>
+        <td class="tabular">{{ inv.number }}</td>
+        <td><strong>{{ inv.customer.full_name }}</strong></td>
+        <td class="muted">{{ inv.room.name }}</td>
+        <td class="tabular">{{ inv.total_amount|floatformat:2 }} EGP</td>
+        <td class="tabular">{{ inv.paid_amount|floatformat:2 }} EGP</td>
+        <td class="text-end">
+          {% if inv.status == 'paid' %}<span class="badge bg-success">{% trans "Paid" %}</span>
+          {% elif inv.status == 'partial' %}<span class="badge bg-warning">Partial</span>
+          {% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}
+        </td>
+        <td class="text-end"><a href="{% url 'billing:detail' inv.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "View" %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:32px;">{% trans "No invoices yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

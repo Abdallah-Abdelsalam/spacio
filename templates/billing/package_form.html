@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% if package %}{% trans "Edit package" %}{% else %}{% trans "New package" %}{% endif %}{% endblock %}
+{% block content %}
+<h2>{% if package %}{% trans "Edit package" %}{% else %}{% trans "New package" %}{% endif %}</h2>
+
+<form method="post" class="card" style="padding:24px; max-width:640px;">
+  {% csrf_token %}
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Name" %}</label>
+    <input type="text" name="name" class="form-control" required value="{{ package.name|default:'' }}" placeholder="e.g. 40-hour monthly">
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+    <div>
+      <label class="form-label">{% trans "Hours" %}</label>
+      <input type="number" step="0.5" name="hours" class="form-control" required value="{{ package.hours|default:'' }}">
+    </div>
+    <div>
+      <label class="form-label">{% trans "Price (EGP)" %}</label>
+      <input type="number" step="0.01" name="price" class="form-control" required value="{{ package.price|default:'' }}">
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Description (optional)" %}</label>
+    <textarea name="description" class="form-control" rows="2">{{ package.description|default:'' }}</textarea>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label style="display:flex; gap:8px; align-items:center;">
+      <input type="checkbox" name="is_active" {% if package.is_active or not package %}checked{% endif %}>
+      {% trans "Active" %}
+    </label>
+  </div>
+
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-primary">{% trans "Save" %}</button>
+    <a href="{% url 'billing:packages' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

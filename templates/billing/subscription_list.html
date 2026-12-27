@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Customer subscriptions" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Customer subscriptions" %}</h2>
+  <a href="{% url 'billing:subscription_create' %}" class="btn btn-primary">
+    {% trans "New subscription" %}
+  </a>
+</div>
+
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Customer" %}</th>
+        <th>{% trans "Package" %}</th>
+        <th>{% trans "Hours" %}</th>
+        <th>{% trans "Used" %}</th>
+        <th>{% trans "Remaining" %}</th>
+        <th>{% trans "Valid" %}</th>
+        <th>{% trans "Status" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for sub in subscriptions %}
+      <tr>
+        <td>
+          <a href="{% url 'customers:detail' sub.customer.pk %}">
+            <strong>{{ sub.customer.full_name }}</strong>
+          </a>
+          <br>
+          <span class="muted" style="font-size:12px;">{{ sub.customer.phone }}</span>
+        </td>
+        <td>{{ sub.package.name }}</td>
+        <td class="tabular">{{ sub.hours_total|floatformat:0 }}h</td>
+        <td class="tabular">{{ sub.used_display }}h</td>
+        <td class="tabular"><strong>{{ sub.remaining_display }}h</strong></td>
+        <td class="tabular">{{ sub.start_date }} → {{ sub.end_date }}</td>
+        <td>
+          {% if sub.is_currently_active %}<span class="badge bg-success">{% trans "Active" %}</span>
+          {% elif sub.status == 'cancelled' %}<span class="badge bg-secondary">{% trans "Cancelled" %}</span>
+          {% elif sub.status == 'expired' %}<span class="badge bg-warning">{% trans "Expired" %}</span>
+          {% else %}<span class="badge bg-secondary">{{ sub.get_status_display }}</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="muted" style="text-align:center; padding:24px;">{% trans "No subscriptions yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

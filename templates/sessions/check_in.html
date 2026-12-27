@@ -1,0 +1,203 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Check-in" %}{% endblock %}
+{% block content %}
+
+<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:24px;">
+  <div>
+    <h2 style="margin:0;">{% trans "Start a walk-in or member session" %}</h2>
+    <p class="muted" style="margin:6px 0 0;">
+      {% trans "Select a customer and an available room to begin billing immediately." %}
+    </p>
+  </div>
+  <a href="{% url 'attendance:active' %}" class="btn btn-outline-secondary">
+    {% trans "View active sessions" %} →
+  </a>
+</div>
+
+{% if messages %}
+  {% for m in messages %}
+    <div class="alert alert-{{ m.tags|default:'info' }}" style="margin-bottom:16px;">{{ m }}</div>
+  {% endfor %}
+{% endif %}
+
+<form method="post" class="card" style="padding:24px;">
+  {% csrf_token %}
+
+  <div class="checkin-grid">
+
+    <!-- ============ CUSTOMER PICKER ============ -->
+    <div class="checkin-field checkin-field--wide">
+      <label class="form-label" for="customer_id">{% trans "Customer" %}</label>
+
+      <div style="position:relative; margin-bottom:8px;">
+        <input type="search"
+               id="customer_search"
+               placeholder="{% trans 'Search by name or phone number…' %}"
+               class="form-control"
+               autocomplete="off"
+               aria-controls="customer_id"
+               style="padding-right:36px;">
+        <span style="position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--on-surface-muted); pointer-events:none; font-size:14px;" aria-hidden="true">
+          🔍
+        </span>
+      </div>
+
+      <select id="customer_id" name="customer_id" class="form-select" required size="8"
+              style="height:auto; padding:6px; border-radius:8px;">
+        <option value="">{% trans "— Select a customer —" %}</option>
+        {% for c in customers %}
+          <option value="{{ c.pk }}"
+                  data-name="{{ c.full_name|lower }}"
+                  data-phone="{{ c.phone|lower }}">
+            {{ c.full_name }} — {{ c.phone }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <div id="customer_search_empty"
+           class="form-text"
+           style="display:none; color:var(--danger-text); font-weight:600; margin-top:6px;">
+        {% trans "No customers with these credentials." %}
+      </div>
+
+      <div class="form-text" style="margin-top:8px;">
+        {% trans "Not in the list?" %}
+        <a href="{% url 'customers:create' %}" style="color:var(--primary);">
+          {% trans "Register customer" %} →
+        </a>
+      </div>
+    </div>
+
+    <!-- ============ ROOM PICKER ============ -->
+    <div class="checkin-field">
+      <label class="form-label" for="room_id">{% trans "Room" %}</label>
+      <select id="room_id" name="room_id" class="form-select" required>
+        <option value="">{% trans "— Select a room —" %}</option>
+        {% for r in rooms %}
+          <option value="{{ r.id }}">
+            {{ r.name }} · {{ r.occupancy }}/{{ r.capacity }} {% trans "occupied" %}
+          </option>
+        {% empty %}
+          <option value="" disabled>
+            {% trans "No rooms with free capacity right now" %}
+          </option>
+        {% endfor %}
+      </select>
+      <div class="form-text">
+        {% trans "Only rooms with free capacity are shown. The numbers show current occupancy." %}
+      </div>
+    </div>
+
+  </div>
+
+  <div class="checkin-actions">
+    <button class="btn btn-primary" style="min-width:180px;" {% if not rooms %}disabled{% endif %}>
+      {% trans "Check-in" %}
+    </button>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">{% trans "Cancel" %}</a>
+  </div>
+
+</form>
+
+<style>
+  .checkin-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 900px) {
+    .checkin-grid {
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+    }
+  }
+  .checkin-field {
+    display: flex;
+    flex-direction: column;
+  }
+  .checkin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const input = document.getElementById('customer_search');
+  const select = document.getElementById('customer_id');
+  const emptyNote = document.getElementById('customer_search_empty');
+  if (!input || !select) return;
+
+  const allOptions = Array.from(select.options);
+  const lookup = new Map();
+  allOptions.forEach(function (opt) {
+    if (!opt.value) return;
+    const name = (opt.dataset.name || opt.textContent || '').toLowerCase();
+    const phone = (opt.dataset.phone || '').toLowerCase();
+    lookup.set(opt, {
+      name: name,
+      phone: phone,
+      phoneDigits: phone.replace(/\D/g, ''),
+    });
+  });
+
+  function applyFilter() {
+    const q = (input.value || '').trim().toLowerCase();
+    const qDigits = q.replace(/\D/g, '');
+    let visible = 0;
+
+    allOptions.forEach(function (opt) {
+      if (!opt.value) {
+        opt.hidden = false;
+        opt.style.display = '';
+        return;
+      }
+      const data = lookup.get(opt) || { name: '', phone: '', phoneDigits: '' };
+      let match = false;
+      if (!q) {
+        match = true;
+      } else {
+        if (data.name.includes(q)) match = true;
+        if (!match && data.phone.includes(q)) match = true;
+        if (!match && qDigits && data.phoneDigits.includes(qDigits)) match = true;
+      }
+      opt.hidden = !match;
+      opt.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+
+    if (emptyNote) {
+      emptyNote.style.display = (visible === 0 && q.length > 0) ? 'block' : 'none';
+    }
+
+    if (select.value) {
+      const current = select.querySelector('option[value="' + select.value + '"]');
+      if (current && current.hidden) {
+        select.value = '';
+      }
+    }
+  }
+
+  input.addEventListener('input', applyFilter);
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const first = allOptions.find(function (o) { return o.value && !o.hidden; });
+      if (first) {
+        select.value = first.value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        select.focus();
+      }
+    }
+  });
+
+  try { input.focus(); } catch (e) {}
+});
+</script>
+
+{% endblock %}

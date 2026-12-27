@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}Cancel reservation{% endblock %}
+{% block content %}
+<h2>Cancel reservation?</h2>
+<form method="post" class="card" style="padding:24px; max-width:520px;">{% csrf_token %}
+  <p class="muted">This will mark the reservation as cancelled.</p>
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-danger">{% trans "Yes, cancel" %}</button>
+    <a href="{% url 'reservations:list' %}" class="btn btn-outline-secondary">{% trans "Back" %}</a>
+  </div>
+</form>
+{% endblock %}

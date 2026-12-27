@@ -1,0 +1,67 @@
+{% load i18n %}
+<aside class="spacio-sidebar">
+  <div>
+    <div class="brand">Spacio<span>.</span></div>
+    <nav aria-label="Staff navigation">
+      <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Dashboard" %}</span>
+      </a>
+      <a href="{% url 'attendance:check_in' %}" {% if request.resolver_match.url_name == 'check_in' and request.resolver_match.namespace == 'attendance' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Check-in" %}</span>
+      </a>
+      <a href="{% url 'attendance:active' %}" {% if request.resolver_match.url_name == 'active' and request.resolver_match.namespace == 'attendance' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Active sessions" %}</span>
+      </a>
+      <a href="{% url 'customers:requests' %}" {% if request.resolver_match.url_name == 'requests' and request.resolver_match.namespace == 'customers' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Room requests" %}</span>
+      </a>
+      <a href="{% url 'market:orders' %}" {% if request.resolver_match.namespace == 'market' and request.resolver_match.url_name == 'orders' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Market orders" %}</span>
+      </a>
+      <a href="{% url 'billing:list' %}" {% if request.resolver_match.namespace == 'billing' and request.resolver_match.url_name in 'list,detail,mark_paid,record_payment' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Invoices" %}</span>
+      </a>
+
+      {% if user.is_admin_role or user.is_superuser %}
+        <hr style="border:none; border-top:1px solid var(--sidebar-hover); margin:8px 0;">
+        <a href="{% url 'accounts:workers' %}" {% if request.resolver_match.url_name in 'workers,worker_create,worker_edit' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Workers" %}</span>
+        </a>
+        <a href="{% url 'rooms:list' %}" {% if request.resolver_match.namespace == 'rooms' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Rooms" %}</span>
+        </a>
+        <a href="{% url 'customers:list' %}" {% if request.resolver_match.namespace == 'customers' and request.resolver_match.url_name == 'list' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Customers" %}</span>
+        </a>
+        <a href="{% url 'reservations:list' %}" {% if request.resolver_match.namespace == 'reservations' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Reservations" %}</span>
+        </a>
+        <a href="{% url 'market:products' %}" {% if request.resolver_match.namespace == 'market' and request.resolver_match.url_name == 'products' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Market products" %}</span>
+        </a>
+        <a href="{% url 'market:ingredients' %}" {% if request.resolver_match.namespace == 'market' and request.resolver_match.url_name == 'ingredients' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Ingredients" %}</span>
+        </a>
+        <a href="{% url 'billing:packages' %}" {% if request.resolver_match.url_name in 'packages,package_create,package_edit' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Subscription packages" %}</span>
+        </a>
+        <a href="{% url 'billing:subscriptions' %}" {% if request.resolver_match.url_name in 'subscriptions,subscription_create,subscription_create_for_customer' %}class="active" aria-current="page"{% endif %}>
+          <span>{% trans "Customer subscriptions" %}</span>
+        </a>
+        <a href="{% url 'billing:export' %}">
+          <span>{% trans "Export CSV" %}</span>
+        </a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <div class="sidebar-footer">
+    <span class="muted">
+      {{ user.username }}
+      {% if user.role == 'receptionist' %}<br><span style="font-size:10px;">{% trans "Worker" %}</span>{% endif %}
+    </span>
+    <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;">{% csrf_token %}
+      <button class="btn btn-sm btn-outline-on-dark">{% trans "Logout" %}</button>
+    </form>
+  </div>
+</aside>

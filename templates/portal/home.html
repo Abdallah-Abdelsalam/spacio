@@ -1,0 +1,518 @@
+{% load humanize i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{% trans "My session" %} — Spacio.</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'primary': '#1F6FEB',
+          'primary-hover': '#1A5FD0',
+          'on-primary': '#FFFFFF',
+          'primary-tint': '#EFF6FF',
+          'violet': '#6D28D9',
+          'coral': '#FF6B6B',
+          'coral-tint': '#FFF1F2',
+          'coral-text': '#BE123C',
+          'amber': '#F59E0B',
+          'amber-tint': '#FFFBEB',
+          'amber-text': '#B45309',
+          'success': '#047857',
+          'on-success': '#FFFFFF',
+          'success-tint': '#ECFDF5',
+          'success-text': '#047857',
+          'danger': '#DC2626',
+          'on-danger': '#FFFFFF',
+          'danger-tint': '#FEF2F2',
+          'danger-text': '#B91C1C',
+          'canvas': '#FAFAF8',
+          'surface': '#FFFFFF',
+          'surface-hover': '#F5F5F2',
+          'on-surface': '#0B1220',
+          'on-surface-muted': '#64748B',
+          'sidebar': '#0B1220',
+          'sidebar-end': '#0F1A2E',
+          'on-sidebar': '#F8FAFC',
+          'on-sidebar-muted': '#94A3B8',
+          'border': '#E5E7EB',
+        },
+        borderRadius: {
+          'sm': '8px', 'DEFAULT': '12px', 'md': '16px', 'lg': '24px', 'full': '9999px',
+        },
+        spacing: {
+          'xs': '4px', 'sm': '8px', 'md': '12px', 'lg': '16px',
+          'xl': '24px', '2xl': '32px', '3xl': '48px',
+        },
+        fontSize: {
+          'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+          'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+          'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+          'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        },
+      },
+    },
+  };
+  if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .bg-navy-header { background: linear-gradient(135deg, #0B1220 0%, #0F1A2E 100%); }
+    .hero-navy-blue {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+                        linear-gradient(145deg, #0B1220 0%, #152544 45%, #1F6FEB 100%);
+      background-size: 16px 16px, 100% 100%;
+      box-shadow: 0 14px 32px rgba(15, 26, 46, 0.24);
+    }
+    .hero-empty-grad { background: linear-gradient(135deg, #EFF6FF 0%, #F5F3FF 100%); }
+    .spacio-timer-hero { font-size: 52px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; font-variant-numeric: tabular-nums; }
+    @media (min-width: 1024px) { .spacio-timer-hero { font-size: 72px; } }
+    .shadow-soft { box-shadow: 0 4px 20px rgba(11, 18, 32, 0.06); }
+    .shadow-tabbar { box-shadow: 0 -6px 24px rgba(11, 18, 32, 0.08); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Desktop sidebar — matches the customer shell from other pages */
+    .bg-sidebar-grad { background: linear-gradient(180deg, #0B1220 0%, #0F1A2E 100%); }
+    .nav-pill-active { background: linear-gradient(135deg, #1F6FEB 0%, #6D28D9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 12px rgba(31,111,235,0.25); }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased pb-28 lg:pb-0 overflow-x-hidden">
+
+<div class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- ============================================================ -->
+  <!-- DESKTOP SIDEBAR (hidden < lg) — matches customer shell       -->
+  <!-- ============================================================ -->
+  <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-sidebar-grad text-on-sidebar min-h-screen">
+    <div class="flex flex-col">
+      <div class="p-xl flex items-center justify-between border-b border-white/10">
+        <span class="font-headline text-headline-lg text-on-sidebar tracking-tight flex items-baseline">
+          Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5" aria-hidden="true"></span>
+        </span>
+        <form method="post" action="{% url 'set_language' %}" style="margin:0;">
+          {% csrf_token %}
+          {% get_current_language as CL %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="{% if CL == 'ar' %}en{% else %}ar{% endif %}"
+                  class="px-sm py-xs rounded-full bg-white/10 hover:bg-white/20 text-label-sm font-label text-on-sidebar transition-colors">
+            {% if CL == 'ar' %}EN{% else %}ع{% endif %}
+          </button>
+        </form>
+      </div>
+
+      <nav aria-label="Customer navigation" class="flex flex-col gap-sm p-lg">
+        <a href="{% url 'portal:home' %}" aria-current="page"
+           class="flex items-center gap-md px-lg py-md rounded-full nav-pill-active text-on-primary text-label-lg font-label">
+          <i data-lucide="timer" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>{% trans "My session" %}</span>
+        </a>
+        <a href="{% url 'portal:rooms' %}"
+           class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 hover:text-on-sidebar text-body-md font-label transition-colors">
+          <i data-lucide="door-open" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>{% trans "Request a room" %}</span>
+        </a>
+        <a href="{% url 'market_portal:shop' %}"
+           class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 hover:text-on-sidebar text-body-md font-label transition-colors">
+          <i data-lucide="shopping-bag" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
+          <span>{% trans "Market" %}</span>
+        </a>
+      </nav>
+    </div>
+    <div class="p-lg border-t border-white/10 flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-md min-w-0">
+        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-label-sm font-label text-on-primary shrink-0">
+          {{ customer_profile.full_name|slice:":2"|upper|default:"U" }}
+        </div>
+        <span class="text-body-md font-label text-on-sidebar truncate">
+          {{ customer_profile.full_name|default:user.username }}
+        </span>
+      </div>
+      <form method="post" action="{% url 'portal:logout' %}" style="margin:0;">{% csrf_token %}
+        <button type="submit" class="px-md py-xs rounded border border-white/20 hover:bg-white/10 text-body-sm font-label text-on-sidebar transition-colors">
+          {% trans "Logout" %}
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ============================================================ -->
+  <!-- MAIN COLUMN                                                  -->
+  <!-- ============================================================ -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- MOBILE top bar (hidden ≥ lg) — modern navy design -->
+    <header class="lg:hidden h-14 bg-navy-header text-on-sidebar px-lg flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
+      <span class="font-headline text-headline-md text-on-sidebar tracking-tight flex items-baseline">
+        Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5" aria-hidden="true"></span>
+      </span>
+      <div class="flex items-center gap-sm">
+        <form method="post" action="{% url 'set_language' %}" style="margin:0;">
+          {% csrf_token %}
+          {% get_current_language as CL %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button type="submit" name="language" value="{% if CL == 'ar' %}en{% else %}ar{% endif %}"
+                  class="px-md py-xs rounded-full bg-white/10 hover:bg-white/20 text-label-sm font-label text-on-sidebar transition-colors">
+            {% if CL == 'ar' %}EN{% else %}ع{% endif %}
+          </button>
+        </form>
+        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-label-sm font-label text-on-primary">
+          {{ customer_profile.full_name|slice:":2"|upper|default:"U" }}
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-lg pt-lg pb-xl lg:px-xl lg:py-2xl lg:max-w-6xl lg:w-full lg:mx-auto flex flex-col gap-lg lg:gap-2xl">
+
+      <!-- Page header -->
+      <div class="flex flex-col gap-xs lg:gap-sm">
+        <h1 class="font-display text-display-lg text-on-surface">{% trans "My session" %}</h1>
+        <p class="text-body-md text-on-surface-muted">{% trans "Track your live room time, running bill, and recent requests." %}</p>
+      </div>
+
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-{{ m.tags|default:'info' }}" style="padding:12px 16px; border-radius:8px; border:1px solid var(--border); background:var(--primary-tint); color:var(--on-surface); font-size:14px;">
+            {{ m }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Subscription card -->
+      {% if customer.active_subscription %}
+        {% with sub=customer.active_subscription %}
+        <div class="bg-surface border border-border rounded-md p-lg shadow-soft flex items-center justify-between gap-md" style="border-left:4px solid #1F6FEB;">
+          <div>
+            <div class="text-body-sm text-on-surface-muted" style="text-transform:uppercase; letter-spacing:0.4px; font-size:11px; font-weight:600;">
+              {% trans "Your subscription" %}
+            </div>
+            <div class="font-title text-title-lg text-on-surface">{{ sub.package.name }}</div>
+            <div class="text-body-sm text-on-surface-muted mt-xs">
+              {% trans "Valid until" %} {{ sub.end_date }}
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-body-sm text-on-surface-muted">{% trans "Hours left" %}</div>
+            <div class="font-headline text-headline-lg text-primary tabular-nums">{{ sub.remaining_display }}</div>
+          </div>
+        </div>
+        {% endwith %}
+      {% endif %}
+
+      {% if active %}
+      {# ============================================================ #}
+      {# STATE C: ACTIVE SESSION — modern navy-blue hero card         #}
+      {# ============================================================ #}
+      <article class="hero-navy-blue rounded-md p-xl text-on-sidebar flex flex-col gap-lg"
+               data-check-in="{{ active.check_in.isoformat|default:'' }}">
+        <header class="flex items-start justify-between gap-sm">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-sidebar">{{ active.room.name }}</h2>
+            <p class="text-body-sm text-on-sidebar tabular-nums mt-xs">
+              {{ active.reference }} · {% trans "Started" %} {{ active.check_in|date:"H:i" }}
+            </p>
+          </div>
+          <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm uppercase shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true"></span>
+            <span>{% trans "In room" %}</span>
+          </span>
+        </header>
+
+        <!-- Hero Live Timer -->
+        <div class="py-sm flex flex-col gap-md">
+          <div id="live-timer-display"
+               class="spacio-timer-hero text-on-primary"
+               data-check-in="{{ active.check_in.isoformat|default:'' }}"
+               data-timer
+               dir="ltr">00:00:00</div>
+
+          <!-- Frosted Running Bill Breakdown -->
+          <div class="rounded bg-sidebar/65 backdrop-blur-sm border border-white/15 p-md flex items-center justify-between gap-sm">
+            <div>
+              <div class="text-body-sm text-on-sidebar-muted">{% trans "Estimated bill" %}</div>
+              <div class="font-headline text-headline-md text-on-primary tabular-nums mt-xs" dir="ltr">
+                {{ active.estimate_total|default:"0"|floatformat:2 }} EGP
+              </div>
+            </div>
+            <div class="text-right pl-md border-l border-white/15">
+              <div class="text-body-sm text-on-sidebar-muted">{% trans "Hourly rate" %}</div>
+              <div class="text-label-lg text-on-sidebar tabular-nums mt-xs" dir="ltr">
+                {{ active.first_hour_rate|floatformat:0 }} + {{ active.additional_hour_rate|floatformat:0 }} EGP
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="pt-md border-t border-white/15 flex items-center justify-between text-body-sm text-on-sidebar">
+          <span class="inline-flex items-center gap-xs">
+            <i data-lucide="wifi" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Spacio-North-5G</span>
+          </span>
+          <span class="px-sm py-xs rounded-full bg-sidebar/60 text-label-sm text-on-sidebar">
+            {{ active.room.name }}
+          </span>
+        </footer>
+      </article>
+
+      <!-- Quick actions -->
+      <div class="grid grid-cols-2 gap-md lg:grid-cols-2 lg:max-w-2xl">
+        <a href="{% url 'market_portal:shop' %}"
+           class="min-h-[56px] bg-surface border border-border rounded-md p-md shadow-soft flex items-center gap-sm active:scale-95 transition-transform">
+          <div class="w-10 h-10 rounded-full bg-primary-tint flex items-center justify-center text-primary-hover shrink-0">
+            <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-label text-label-lg text-on-surface truncate">{% trans "Order market" %}</div>
+            <div class="text-body-sm text-on-surface-muted truncate">{% trans "To your room" %}</div>
+          </div>
+        </a>
+
+        <button type="button" onclick="pingFrontDesk()"
+                class="min-h-[56px] bg-surface border border-border rounded-md p-md shadow-soft flex items-center gap-sm text-left active:scale-95 transition-transform">
+          <div class="w-10 h-10 rounded-full bg-canvas border border-border flex items-center justify-center text-on-surface shrink-0">
+            <i data-lucide="bell-ring" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-label text-label-lg text-on-surface truncate">{% trans "Front desk" %}</div>
+            <div class="text-body-sm text-on-surface-muted truncate">{% trans "Request help" %}</div>
+          </div>
+        </button>
+      </div>
+
+      {% elif pending_request %}
+      {# ============================================================ #}
+      {# STATE B: PENDING APPROVAL                                    #}
+      {# ============================================================ #}
+      <article class="bg-amber-tint border border-amber rounded-md p-xl shadow-soft flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-sm">
+          <span class="px-md py-xs rounded-full bg-amber text-on-surface font-label text-label-sm uppercase">
+            {% trans "Pending approval" %}
+          </span>
+          <span class="text-body-sm text-amber-text font-label">~2 min avg wait</span>
+        </div>
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface">{% trans "Your request is in" %}</h2>
+          <p class="text-body-md text-on-surface mt-xs">
+            {% blocktrans with room=pending_request.room.name time=pending_request.created_at|date:"H:i" %}
+            You requested <strong>{{ room }}</strong> at <span class="tabular-nums">{{ time }}</span>. Your timer starts the moment the desk approves.
+            {% endblocktrans %}
+          </p>
+        </div>
+        <form method="post" action="{% url 'portal:cancel_request' pending_request.pk %}" style="margin:0;">{% csrf_token %}
+          <button type="submit" class="w-full min-h-[48px] rounded border border-border bg-surface text-on-surface font-label text-label-lg">
+            {% trans "Cancel request" %}
+          </button>
+        </form>
+      </article>
+
+      {% else %}
+      {# ============================================================ #}
+      {# STATE A: EMPTY                                               #}
+      {# ============================================================ #}
+      <div class="flex flex-col gap-lg">
+        <article class="hero-empty-grad border border-border rounded-md p-xl text-center flex flex-col items-center gap-md">
+          <div class="w-14 h-14 rounded-full bg-primary-tint flex items-center justify-center text-primary-hover">
+            <i data-lucide="door-open" class="w-6 h-6" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface">{% trans "Ready to work?" %}</h2>
+            <p class="text-body-md text-on-surface-muted mt-xs">
+              {% trans "Pick a room and the admin will start your timer when they approve." %}
+            </p>
+          </div>
+          <a href="{% url 'portal:rooms' %}"
+             class="w-full lg:w-auto min-h-[48px] lg:min-h-0 lg:px-2xl lg:py-md inline-flex items-center justify-center gap-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">
+            <span>{% trans "Browse rooms" %}</span>
+            <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+        </article>
+
+        <!-- Feature row (desktop) -->
+        <div class="hidden lg:grid lg:grid-cols-3 lg:gap-md">
+          <div class="bg-surface border border-border rounded-md p-md flex items-center gap-md">
+            <div class="w-10 h-10 rounded-full bg-primary-tint flex items-center justify-center text-primary-hover shrink-0">
+              <i data-lucide="timer" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="font-title text-title-md text-on-surface">{% trans "Live timer" %}</div>
+              <div class="text-body-sm text-on-surface-muted">{% trans "Track exact minutes and running bill in real time." %}</div>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-md p-md flex items-center gap-md">
+            <div class="w-10 h-10 rounded-full bg-success-tint flex items-center justify-center text-success-text shrink-0">
+              <i data-lucide="coffee" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="font-title text-title-md text-on-surface">{% trans "In-room delivery" %}</div>
+              <div class="text-body-sm text-on-surface-muted">{% trans "Order drinks & snacks straight to your room." %}</div>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded-md p-md flex items-center gap-md">
+            <div class="w-10 h-10 rounded-full bg-amber-tint flex items-center justify-center text-amber-text shrink-0">
+              <i data-lucide="receipt" class="w-5 h-5" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="font-title text-title-md text-on-surface">{% trans "Simple billing" %}</div>
+              <div class="text-body-sm text-on-surface-muted">{% trans "Transparent hourly rates with front-desk check-out." %}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Recent Requests (stacked mobile cards) -->
+      <section class="flex flex-col gap-sm">
+        <h2 class="font-headline text-headline-md text-on-surface">{% trans "Recent requests" %}</h2>
+        <div class="flex flex-col gap-sm">
+          {% for r in history %}
+            <div class="bg-surface border border-border rounded-md p-lg shadow-soft flex items-center justify-between gap-sm">
+              <div>
+                <div class="font-title text-title-md text-on-surface">{{ r.room.name }}</div>
+                <div class="text-body-sm text-on-surface-muted tabular-nums mt-xs">
+                  {{ r.created_at|date:"M d · H:i" }}
+                </div>
+              </div>
+              {% if r.status == 'approved' %}
+                <span class="px-md py-xs rounded-full bg-success text-on-success font-label text-label-sm uppercase shrink-0">{% trans "Approved" %}</span>
+              {% elif r.status == 'rejected' %}
+                <span class="px-md py-xs rounded-full bg-coral-tint text-coral-text font-label text-label-sm uppercase shrink-0">{% trans "Rejected" %}</span>
+              {% elif r.status == 'cancelled' %}
+                <span class="px-md py-xs rounded-full bg-primary-tint text-primary-hover font-label text-label-sm uppercase shrink-0">{% trans "Cancelled" %}</span>
+              {% else %}
+                <span class="px-md py-xs rounded-full bg-amber-tint text-amber-text font-label text-label-sm uppercase shrink-0">{% trans "Pending" %}</span>
+              {% endif %}
+            </div>
+          {% empty %}
+            <div class="bg-surface border border-border rounded-md p-lg text-center text-body-sm text-on-surface-muted">
+              {% trans "No requests yet." %}
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Floating desk-help toast (mobile only)                       -->
+<!-- ============================================================ -->
+<div id="desk-toast" class="hidden fixed bottom-20 inset-x-lg lg:hidden bg-sidebar text-on-sidebar rounded-md p-md shadow-tabbar border border-white/10 items-center justify-between gap-md z-40">
+  <div class="flex items-center gap-sm min-w-0">
+    <div class="w-8 h-8 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-on-primary shrink-0">
+      <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+    </div>
+    <div class="min-w-0">
+      <p class="text-label-lg text-on-sidebar truncate">{% trans "Front desk notified" %}</p>
+      <p class="text-body-sm text-on-sidebar-muted">{% trans "Someone will be at your room shortly." %}</p>
+    </div>
+  </div>
+  <button type="button" onclick="document.getElementById('desk-toast').classList.add('hidden')" class="px-md py-xs rounded-sm border border-white/20 text-label-sm font-label text-on-sidebar shrink-0">{% trans "Dismiss" %}</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- Frosted bottom tab bar (mobile only)                         -->
+<!-- ============================================================ -->
+<nav aria-label="Bottom tabs" class="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-surface/95 backdrop-blur-md border-t border-border shadow-tabbar grid grid-cols-3 items-center z-30">
+  <a href="{% url 'portal:home' %}" aria-current="page" class="flex flex-col items-center justify-center gap-xs text-primary-hover min-h-[44px]">
+    <i data-lucide="timer" class="w-5 h-5" aria-hidden="true"></i>
+    <span class="text-label-sm font-label">{% trans "Session" %}</span>
+    <span class="w-4 h-1 rounded-full bg-primary" aria-hidden="true"></span>
+  </a>
+  <a href="{% url 'portal:rooms' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="door-open" class="w-5 h-5" aria-hidden="true"></i>
+    <span class="text-label-sm font-label">{% trans "Rooms" %}</span>
+  </a>
+  <a href="{% url 'market_portal:shop' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="shopping-bag" class="w-5 h-5" aria-hidden="true"></i>
+    <span class="text-label-sm font-label">{% trans "Market" %}</span>
+  </a>
+</nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+
+  // Live timer — reads data-check-in from the nearest [data-check-in] element.
+  document.querySelectorAll('[data-check-in]').forEach(function (el) {
+    // The timer display may be the element itself OR a child with data-timer.
+    let timerEl = null;
+    if (el.hasAttribute('data-timer') || el.id === 'live-timer-display' || el.matches('.spacio-timer-hero')) {
+      timerEl = el;
+    } else {
+      timerEl = el.querySelector('#live-timer-display, [data-timer], .spacio-timer-hero');
+    }
+    if (!timerEl) return;
+
+    const raw = (el.getAttribute('data-check-in') || '').trim();
+    if (!raw || raw === 'None' || raw === 'null') {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+    const checkIn = new Date(raw);
+    if (isNaN(checkIn.getTime())) {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+    if (checkIn.getFullYear() < 2020) {
+      timerEl.textContent = '00:00:00';
+      return;
+    }
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      const now = new Date();
+      let diff = Math.floor((now.getTime() - checkIn.getTime()) / 1000);
+      if (diff < 0) diff = 0;
+      if (diff > 24 * 3600) diff = 0;
+      const h = Math.floor(diff / 3600);
+      const m = Math.floor((diff % 3600) / 60);
+      const s = diff % 60;
+      timerEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    tick();
+    setInterval(tick, 1000);
+  });
+
+  // Auto-refresh while pending so the customer sees the approval transition.
+  {% if pending_request %}
+  setInterval(async () => {
+    try {
+      const res = await fetch(window.location.href, { headers: { 'X-Requested-With': 'fetch' } });
+      if (res.ok && !res.url.includes('/login')) {
+        const html = await res.text();
+        if (!html.includes('Pending approval')) {
+          window.location.reload();
+        }
+      }
+    } catch (e) { /* silent */ }
+  }, 5000);
+  {% endif %}
+});
+
+function pingFrontDesk() {
+  const t = document.getElementById('desk-toast');
+  t.classList.remove('hidden');
+  t.classList.add('flex');
+  setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 4000);
+}
+</script>
+<footer style="padding:24px 16px; text-align:center; font-size:11px; color:#64748B; letter-spacing:0.3px;">
+  Powered by <span style="font-weight:600; color:#1F6FEB;">Brandryze</span>
+</footer>
+</body>
+</html>

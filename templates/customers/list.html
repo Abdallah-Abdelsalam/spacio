@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block page_title %}Customers{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <h2 style="margin:0;">{% trans "Customers" %}</h2>
+  <a href="{% url 'customers:create' %}" class="btn btn-primary">{% trans "New customer" %}</a>
+</div>
+<form method="get" style="display:flex; gap:8px; margin-bottom:16px;">
+  <input name="q" value="{{ q }}" class="form-control" placeholder="Search by name or phone" style="max-width:360px;">
+  <button class="btn btn-outline-secondary">{% trans "Search" %}</button>
+</form>
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead><tr><th>{% trans "Name" %}</th><th>{% trans "Phone" %}</th><th>{% trans "Email" %}</th><th>{% trans "Walk-in" %}</th>
+        <th>{% trans "Code" %}</th><th></th></tr></thead>
+    <tbody>
+    {% for c in customers %}
+      <tr>
+        <td><strong>{{ c.full_name }}</strong></td>
+        <td class="tabular">{{ c.phone }}</td>
+        <td class="muted">{{ c.email|default:"—" }}</td>
+        <td>{{ c.is_walk_in|yesno:"Yes,No" }}</td>
+        <td class="tabular" style="font-family: monospace; font-size:13px;">{% if c.login_code %}{{ c.login_code }}{% else %}—{% endif %}</td>
+        <td class="text-end"><a href="{% url 'customers:detail' c.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "View" %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:32px;">{% trans "No customers yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

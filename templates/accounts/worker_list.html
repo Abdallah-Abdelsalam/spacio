@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Workers" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <div>
+    <h2 style="margin:0;">{% trans "Workers" %}</h2>
+    <p class="muted" style="margin:4px 0 0;">
+      {% trans "Front-desk staff who can check in customers, manage sessions, and fulfill market orders." %}
+    </p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="{% url 'accounts:worker_export_csv' %}" class="btn btn-outline-secondary">
+      {% trans "Export CSV" %}
+    </a>
+    <a href="{% url 'accounts:worker_create' %}" class="btn btn-primary">
+      {% trans "New worker" %}
+    </a>
+  </div>
+</div>
+
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Username" %}</th>
+        <th>{% trans "Name" %}</th>
+        <th>{% trans "Email" %}</th>
+        <th>{% trans "Status" %}</th>
+        <th>{% trans "Last login" %}</th>
+        <th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for w in workers %}
+      <tr>
+        <td><strong>{{ w.username }}</strong></td>
+        <td>{{ w.first_name }} {{ w.last_name }}</td>
+        <td class="muted">{{ w.email|default:"—" }}</td>
+        <td>
+          {% if w.is_active %}
+            <span class="badge bg-success">{% trans "Active" %}</span>
+          {% else %}
+            <span class="badge bg-secondary">{% trans "Inactive" %}</span>
+          {% endif %}
+        </td>
+        <td class="muted tabular">{{ w.last_login|date:"Y-m-d H:i"|default:"—" }}</td>
+        <td class="text-end">
+          <a href="{% url 'accounts:worker_edit' w.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "Edit" %}</a>
+          <form method="post" action="{% url 'accounts:worker_toggle' w.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-secondary">
+              {% if w.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
+            </button>
+          </form>
+          <form method="post" action="{% url 'accounts:worker_reset_password' w.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-primary">{% trans "Reset password" %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="muted" style="text-align:center; padding:24px;">
+        {% trans "No workers yet." %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
