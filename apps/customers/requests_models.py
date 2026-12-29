@@ -139,22 +139,28 @@ class RoomRequest(models.Model):
 
     def approve(self, actor=None):
         """
-        Approve the request and check the customer in.
+        Approve the request and check the customer in as a SCHEDULED session
+        anchored at the requested_start time.
 
-        - If `requested_start` is set, the session's check_in is anchored at that slot.
-        - If this request belongs to a RecurringBooking with custom prices, those
-          prices are snapshotted into the session (and thus the invoice).
+        - If `requested_start` is set, the session's check_in is that timestamp
+          (future-anchored). The room is only marked occupied when the slot
+          actually begins (via `activate_due_sessions()`).
+        - If `requested_start` is not set, the session is created for `now`
+          (walk-in style — room is marked occupied immediately).
+        - Custom pricing from the parent recurring group (if any) overrides
+          the room's current prices.
         """
         from django.db import transaction
         from django.utils import timezone as tz
-        from apps.attendance.services import check_in_customer
+        from apps.attendance.services import (
+            schedule_session_for_request,
+            check_in_customer,
+        )
 
         with transaction.atomic():
             self.refresh_from_db()
             if self.status != self.Status.PENDING:
                 raise ValueError("Request is not pending.")
-
-            start = self.requested_start or tz.now()
 
             # Custom pricing from the parent recurring group (if any)
             fh_rate = None
@@ -164,15 +170,26 @@ class RoomRequest(models.Model):
                 fh_rate = rec.first_hour_price
                 ah_rate = rec.additional_hour_price
 
-            from apps.attendance.services import schedule_session_for_request
-            session = schedule_session_for_request(
-                self.customer,
-                self.room_id,
-                start_at=start,
-                first_hour_rate=fh_rate,
-                additional_hour_rate=ah_rate,
-                duration_minutes=self.duration_minutes or 60,
-            )
+            if self.requested_start:
+                # Scheduled slot → SCHEDULED session at requested_start
+                session = schedule_session_for_request(
+                    self.customer,
+                    self.room_id,
+                    start_at=self.requested_start,
+                    duration_minutes=self.duration_minutes or 60,
+                    first_hour_rate=fh_rate,
+                    additional_hour_rate=ah_rate,
+                    exclude_request_id=self.pk,
+                )
+            else:
+                # No requested time — treat as walk-in (active now)
+                session = check_in_customer(
+                    self.customer,
+                    self.room_id,
+                    start_at=tz.now(),
+                    first_hour_rate=fh_rate,
+                    additional_hour_rate=ah_rate,
+                )
 
             self.status = self.Status.APPROVED
             self.session = session

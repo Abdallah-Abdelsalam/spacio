@@ -433,6 +433,7 @@ def schedule_session_for_request(
     duration_minutes: int = 60,
     first_hour_rate=None,
     additional_hour_rate=None,
+    exclude_request_id=None,
 ) -> AttendanceSession:
     """
     Create a SCHEDULED session anchored at `start_at`.
@@ -453,6 +454,35 @@ def schedule_session_for_request(
 
     if not room.is_active:
         raise CheckInError(_("Room is inactive."))
+
+    # Capacity check using the canonical helper — handles sessions,
+    # pending requests, and active recurring patterns.
+    if not slot_is_available(room_id, start_at, duration_minutes or 60, exclude_request_id=exclude_request_id):
+        # Re-run to get a clearer message
+        occ = 0
+        for existing in AttendanceSession.objects.filter(
+            room=room,
+            status__in=[
+                AttendanceSession.Status.SCHEDULED,
+                AttendanceSession.Status.ACTIVE,
+            ],
+        ):
+            existing_minutes = existing.duration_minutes
+            if not existing_minutes:
+                try:
+                    existing_minutes = existing.room_request.duration_minutes
+                except Exception:
+                    existing_minutes = None
+            if not existing_minutes:
+                existing_minutes = 60
+            existing_end = existing.check_in + timedelta(minutes=existing_minutes)
+            if start_at < existing_end and existing.check_in < start_at + timedelta(minutes=duration_minutes or 60):
+                occ += 1
+        raise CheckInError(
+            _("Room is fully booked for that time (%(n)s/%(cap)s slots used).") % {
+                "n": occ, "cap": room.capacity,
+            }
+        )
 
     start = start_at
     end = start + timedelta(minutes=duration_minutes or 60)
