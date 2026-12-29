@@ -709,3 +709,152 @@ body.customer-mobile { padding-bottom: 80px; }
 [dir="rtl"] .topbar-actions { flex-direction: row-reverse; }
 [dir="rtl"] .kpi-value, [dir="rtl"] .tabular, [dir="rtl"] .timer { direction: ltr; text-align: right; unicode-bidi: plaintext; }
 [dir="rtl"] .buy-panel__total, [dir="rtl"] .buy-panel__stepper span { direction: ltr; unicode-bidi: plaintext; }
+
+/* ============================================================
+   Auth pages — center the card at every viewport size
+   ============================================================ */
+
+/* Make the body use column layout so `.auth-main` fills the page */
+body.auth-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 0;
+  margin: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  background: var(--canvas, #FAFAF8);
+}
+
+/* Main: takes all available vertical space, centers the card inside it */
+body.auth-body > .auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  width: 100%;
+}
+
+/* Card: bigger by default, grows across breakpoints */
+body.auth-body .auth-card {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 36px;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E5E7EB);
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(11, 18, 32, 0.06);
+}
+
+/* Tablet — slightly wider */
+@media (min-width: 640px) {
+  body.auth-body .auth-card {
+    max-width: 520px;
+    padding: 44px 40px;
+  }
+}
+
+/* Desktop — generous, comfortable */
+@media (min-width: 1024px) {
+  body.auth-body > .auth-main {
+    padding: 48px 24px;
+  }
+  body.auth-body .auth-card {
+    max-width: 560px;
+    padding: 56px 52px;
+  }
+  body.auth-body .auth-card .brand {
+    font-size: 32px;
+    margin-bottom: 20px;
+  }
+  body.auth-body .auth-card h3 {
+    font-size: 22px;
+  }
+}
+
+/* Very small phones — comfortable without scroll for short forms */
+@media (max-width: 380px) {
+  body.auth-body > .auth-main {
+    padding: 16px 12px;
+  }
+  body.auth-body .auth-card {
+    padding: 24px 20px;
+    border-radius: 12px;
+  }
+}
+
+/* Footer stays pinned to bottom via flex column */
+body.auth-body > footer {
+  margin-top: auto;
+  width: 100%;
+  padding: 20px 16px;
+  text-align: center;
+  font-size: 11px;
+  color: #64748B;
+  letter-spacing: 0.3px;
+  background: var(--canvas, #FAFAF8);
+  border-top: 1px solid var(--border, #E5E7EB);
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+[dir="rtl"] body.auth-body .auth-card {
+  direction: rtl;
+}
+
+/* ============================================================
+   Staff topbar — mobile-friendly layout
+   ============================================================ */
+@media (max-width: 900px) {
+  .spacio-topbar {
+    padding: 0 12px;
+    gap: 8px;
+    height: 52px;
+  }
+
+  .spacio-topbar .page-title {
+    font-size: 16px;
+    margin-right: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .spacio-topbar .topbar-actions {
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  /* Hide the username label on mobile — logout button is what we need */
+  .spacio-topbar .topbar-actions .muted {
+    display: none;
+  }
+
+  /* Compact logout button */
+  .spacio-topbar .topbar-actions button.btn {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+
+  /* Compact language select */
+  .spacio-topbar .topbar-actions select {
+    height: 32px;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+}
+
+@media (max-width: 380px) {
+  .spacio-topbar .page-title {
+    font-size: 14px;
+  }
+  .spacio-topbar .topbar-actions button.btn {
+    padding: 0 10px;
+    font-size: 11px;
+  }
+}

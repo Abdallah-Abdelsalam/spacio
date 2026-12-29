@@ -1,0 +1,10 @@
+bind = "127.0.0.1:8010"
+workers = 2
+threads = 2
+worker_class = "sync"
+timeout = 60
+accesslog = "/var/log/spacio/gunicorn-access.log"
+errorlog = "/var/log/spacio/gunicorn-error.log"
+loglevel = "info"
+max_requests = 1000
+max_requests_jitter = 100
