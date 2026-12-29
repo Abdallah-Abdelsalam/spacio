@@ -1,3 +1,4 @@
+from apps.accounts.decorators import staff_required
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Sum
@@ -148,3 +149,62 @@ def order_reject(request, pk):
     else:
         messages.success(request, _("Order rejected."))
     return redirect("market:orders")
+
+@login_required
+@staff_required
+def staff_place_order(request):
+    """Staff place a market order on behalf of a customer.
+
+    Staff orders are auto-fulfilled immediately — the staff member is
+    placing the order in person, so no "pending → fulfill" step is needed.
+    The order still attaches to the customer's active session (if any)
+    so it lands on the invoice at check-out.
+    """
+    from django.contrib import messages
+    from django.shortcuts import redirect, render
+    from django.utils.translation import gettext_lazy as _
+    from apps.customers.models import Customer
+    from apps.attendance.models import AttendanceSession
+    from .models import Product
+    from .services import place_order, fulfill_order
+
+    if request.method == "POST":
+        try:
+            customer = Customer.objects.get(pk=request.POST.get("customer_id"))
+            product  = Product.objects.get(pk=request.POST.get("product_id"))
+            qty      = int(request.POST.get("quantity") or "1")
+            note     = (request.POST.get("note") or "").strip()
+            if qty <= 0:
+                raise ValueError("Quantity must be positive.")
+
+            active_session = (
+                AttendanceSession.objects
+                .filter(customer=customer, status=AttendanceSession.Status.ACTIVE)
+                .order_by("-check_in")
+                .first()
+            )
+            order = place_order(
+                customer,
+                [{"product_id": product.pk, "quantity": qty}],
+                note=note,
+                session=active_session,
+            )
+            # Auto-fulfill immediately
+            fulfill_order(order.pk)
+            order.refresh_from_db()
+
+            messages.success(
+                request,
+                _("Order #%(id)s placed and fulfilled for %(name)s.") % {
+                    "id": order.pk, "name": customer.full_name,
+                },
+            )
+            return redirect("market:orders")
+        except Exception as e:
+            messages.error(request, str(e))
+
+    return render(request, "market/staff_order_form.html", {
+        "customers": Customer.objects.order_by("full_name"),
+        "products": Product.objects.order_by("name"),
+    })
+

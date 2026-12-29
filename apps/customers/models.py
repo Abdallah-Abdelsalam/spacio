@@ -25,6 +25,13 @@ class Customer(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    
+    # Tracks the last checkout invoice this customer has already seen
+    # on the portal — used to show the invoice exactly once after checkout.
+
+    code_shown = models.BooleanField(default=False, help_text="Whether the customer has dismissed their initial login code banner.")
+    seen_checkout_invoice_id = models.BigIntegerField(null=True, blank=True)
+
     class Meta:
         ordering = ["full_name"]
         constraints = [models.UniqueConstraint(fields=["phone"], name="uniq_customer_phone")]

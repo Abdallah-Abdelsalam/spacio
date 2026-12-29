@@ -225,3 +225,29 @@ class CustomerSubscription(models.Model):
             raise ValueError("Not enough subscription hours remaining.")
         self.hours_used = self.hours_used + hours
         self.save(update_fields=["hours_used", "updated_at"])
+
+
+class Expense(models.Model):
+    """Operational expenses (rent, electricity, supplies, etc.)."""
+
+    class Category(models.TextChoices):
+        RENT = "rent", "Rent"
+        ELECTRICITY = "electricity", "Electricity"
+        WATER = "water", "Water"
+        INTERNET = "internet", "Internet"
+        SALARY = "salary", "Salary"
+        SUPPLIES = "supplies", "Supplies"
+        MAINTENANCE = "maintenance", "Maintenance"
+        OTHER = "other", "Other"
+
+    category = models.CharField(max_length=20, choices=Category.choices, default=Category.OTHER)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    description = models.TextField(blank=True)
+    paid_on = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-paid_on", "-created_at"]
+
+    def __str__(self):
+        return f"{self.get_category_display()} - {self.amount} EGP ({self.paid_on})"

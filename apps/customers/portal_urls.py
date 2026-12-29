@@ -11,4 +11,6 @@ urlpatterns = [
     path("rooms/", portal_views.portal_rooms, name="rooms"),
     path("rooms/<int:room_id>/request/", portal_views.portal_request_room, name="request_room"),
     path("requests/<int:request_id>/cancel/", portal_views.portal_cancel_request, name="cancel_request"),
+    path("checkout/invoice/<int:pk>/", portal_views.portal_checkout_invoice, name="checkout_invoice"),
+    path("dismiss-code/", portal_views.portal_dismiss_code, name="dismiss_code"),
 ]

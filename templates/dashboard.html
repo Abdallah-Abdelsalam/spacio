@@ -50,7 +50,6 @@
 
 {# ---------- existing KPI cards below ---------- #}
 
-
 {# ---------- Pending approvals widget ---------- #}
 {% if pending_requests or pending_orders %}
 <section class="card" style="padding:24px; margin-bottom:24px; border-left:4px solid var(--warning);">
@@ -163,6 +162,93 @@
     <div class="kpi-label">{% trans "Market today" %}</div>
     <div class="kpi-value">{{ market_today|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
   </div>
+</section>
+
+{# ---------- Profit & expenses KPI cards ---------- #}
+<section aria-label="Profit metrics" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Subscription revenue" %}</div>
+    <div class="kpi-value">{{ subscription_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Total expenses" %}</div>
+    <div class="kpi-value">{{ expenses_total|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Today's expenses" %}</div>
+    <div class="kpi-value">{{ expenses_today|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Net profit" %}</div>
+    <div class="kpi-value" style="color: {% if profit >= 0 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+      {{ profit|floatformat:2 }}<span class="kpi-unit">EGP</span>
+    </div>
+  </div>
+</section>
+
+{# ---------- Today + this month profit ---------- #}
+<section aria-label="Profit breakdown" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
+
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:8px;">{% trans "Today" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Revenue" %}</span>
+        <span class="tabular-nums">{{ today_revenue|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Expenses" %}</span>
+        <span class="tabular-nums" style="color:var(--danger-text);">− {{ expenses_today|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Profit" %}</span>
+        <span class="tabular-nums" style="color:{% if today_profit >= 0 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+          {{ today_profit|floatformat:2 }} EGP
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:8px;">{% trans "This month" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Revenue" %}</span>
+        <span class="tabular-nums">{{ monthly_revenue|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Expenses" %}</span>
+        <span class="tabular-nums" style="color:var(--danger-text);">− {{ monthly_expenses|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Profit" %}</span>
+        <span class="tabular-nums" style="color:{% if monthly_profit >= 0 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+          {{ monthly_profit|floatformat:2 }} EGP
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:8px;">{% trans "All time" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Revenue" %}</span>
+        <span class="tabular-nums">{{ total_revenue|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Expenses" %}</span>
+        <span class="tabular-nums" style="color:var(--danger-text);">− {{ expenses_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Profit" %}</span>
+        <span class="tabular-nums" style="color:{% if profit >= 0 %}var(--success-text){% else %}var(--danger-text){% endif %};">
+          {{ profit|floatformat:2 }} EGP
+        </span>
+      </div>
+    </div>
+  </div>
+
 </section>
 
 {# ---------- Revenue over time ---------- #}

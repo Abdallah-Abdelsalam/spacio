@@ -1,6 +1,158 @@
 {% extends "base.html" %}{% load humanize i18n %}
 {% block page_title %}{% trans "Active sessions" %}{% endblock %}
 {% block content %}
+<form method="get" class="spacio-search" role="search">
+  <div class="spacio-search__inner">
+    <span class="spacio-search__icon" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+    </span>
+    <input
+      type="search"
+      name="q"
+      value="{{ q|default:'' }}"
+      class="spacio-search__input"
+      placeholder="{% trans 'Search by name, phone, room, or reference…' %}"
+      aria-label="{% trans 'Search active sessions' %}"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false">
+    {% if q %}
+      <a href="?" class="spacio-search__clear" aria-label="{% trans 'Clear search' %}">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </a>
+    {% endif %}
+    <button type="submit" class="spacio-search__button">
+      <span class="spacio-search__button-label">{% trans "Search" %}</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
+           fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+           class="spacio-search__button-icon" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="m21 21-4.3-4.3"/>
+      </svg>
+    </button>
+  </div>
+</form>
+
+<style>
+  .spacio-search {
+    max-width: 720px;
+    margin: 0 0 28px 0;   /* space below — never crowds the next heading */
+  }
+  .spacio-search__inner {
+    display: flex;
+    align-items: stretch;
+    background: #FFFFFF;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(11, 18, 32, 0.04);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .spacio-search__inner:focus-within {
+    border-color: #1F6FEB;
+    box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.15);
+  }
+  .spacio-search__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 14px;
+    color: #94A3B8;
+    flex-shrink: 0;
+  }
+  .spacio-search__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 12px;
+    font-size: 14px;
+    color: #0B1220;
+    font-family: inherit;
+  }
+  .spacio-search__input::placeholder { color: #94A3B8; }
+  .spacio-search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .spacio-search__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    color: #64748B;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+  .spacio-search__clear:hover { color: #0B1220; }
+  .spacio-search__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+    border: 0;
+    background: #1F6FEB;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 0 20px;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    white-space: nowrap;
+  }
+  .spacio-search__button:hover { background: #1A5FD0; }
+  .spacio-search__button:active { background: #164BB5; }
+  .spacio-search__button-icon { display: none; } /* desktop: text only */
+
+  /* ---- Mobile: compact, INLINE button (no wrap) ---- */
+  @media (max-width: 640px) {
+    .spacio-search {
+      margin-bottom: 24px;
+    }
+    .spacio-search__inner {
+      border-radius: 10px;
+    }
+    .spacio-search__icon {
+      padding-left: 12px;
+    }
+    .spacio-search__input {
+      padding: 10px 8px;
+      font-size: 14px;
+    }
+    .spacio-search__button {
+      padding: 0 12px;
+      font-size: 13px;
+      gap: 0;
+    }
+    /* Swap: hide text, show compact icon on very small phones */
+    .spacio-search__button-label { display: none; }
+    .spacio-search__button-icon { display: inline-block; }
+  }
+
+  /* ---- Very small phones (< 380px): shrink further ---- */
+  @media (max-width: 380px) {
+    .spacio-search__icon {
+      padding-left: 10px;
+    }
+    .spacio-search__input {
+      padding: 10px 6px;
+      font-size: 13px;
+    }
+    .spacio-search__button {
+      padding: 0 10px;
+    }
+  }
+</style>
+
 <h2>{% trans "Active sessions" %}</h2>
 
 <div class="customer-grid">
@@ -11,6 +163,7 @@
     <header style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
       <div>
         <h4 style="margin:0;">{{ s.customer.full_name }}</h4>
+        <p class="muted" style="margin:4px 0 0; font-size:12px;"><i class="bi bi-telephone"></i> {{ s.customer.phone }}</p>
         <p class="muted" style="margin:4px 0 0; font-size:12px;">
           {{ s.room.name }} · {{ s.reference }}
         </p>

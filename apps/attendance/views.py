@@ -28,12 +28,23 @@ def active_sessions(request):
         .filter(status=AttendanceSession.Status.ACTIVE)
         .select_related("customer", "room")
     )
+
+    # ---- search: name / phone / room / reference ----
+    q = (request.GET.get("q") or "").strip()
+    if q:
+        from django.db.models import Q
+        sessions = sessions.filter(
+            Q(customer__full_name__icontains=q)
+            | Q(customer__phone__icontains=q)
+            | Q(reference__icontains=q)
+            | Q(room__name__icontains=q)
+        )
+
     for s in sessions:
         est = live_estimate(s.first_hour_rate, s.additional_hour_rate, s.check_in)
         s.estimated_total = est.total
         s.elapsed_minutes = s.elapsed_minutes()
-    return render(request, "sessions/active.html", {"sessions": sessions})
-
+    return render(request, "sessions/active.html", {"sessions": sessions, "q": q})
 
 @login_required
 def check_in_view(request):

@@ -11,7 +11,6 @@ urlpatterns = [
     path("workers/new/", worker_views.worker_create, name="worker_create"),
     path("workers/<int:pk>/edit/", worker_views.worker_edit, name="worker_edit"),
     path("workers/<int:pk>/toggle/", worker_views.worker_toggle, name="worker_toggle"),
-    path("workers/<int:pk>/reset-password/", worker_views.worker_reset_password, name="worker_reset_password"),
     path("login/", auth_views.LoginView.as_view(
         template_name="authentication/login.html",
         authentication_form=SpacioLoginForm,

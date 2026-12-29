@@ -1,4 +1,4 @@
-{% load humanize i18n %}
+{% load humanize i18n static %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
@@ -102,9 +102,7 @@
   <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-sidebar-grad text-on-sidebar min-h-screen">
     <div class="flex flex-col">
       <div class="p-xl flex items-center justify-between border-b border-white/10">
-        <span class="font-headline text-headline-lg text-on-sidebar tracking-tight flex items-baseline">
-          Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5" aria-hidden="true"></span>
-        </span>
+        <img src="{% static 'images/logo.svg' %}" alt="Spacio" style="height:32px; width:auto;">
         <form method="post" action="{% url 'set_language' %}" style="margin:0;">
           {% csrf_token %}
           {% get_current_language as CL %}
@@ -158,9 +156,7 @@
 
     <!-- MOBILE top bar (hidden ≥ lg) — modern navy design -->
     <header class="lg:hidden h-14 bg-navy-header text-on-sidebar px-lg flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
-      <span class="font-headline text-headline-md text-on-sidebar tracking-tight flex items-baseline">
-        Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5" aria-hidden="true"></span>
-      </span>
+      <img src="{% static 'images/logo.svg' %}" alt="Spacio" style="height:32px; width:auto;">
       <div class="flex items-center gap-sm">
         <form method="post" action="{% url 'set_language' %}" style="margin:0;">
           {% csrf_token %}
@@ -178,6 +174,22 @@
     </header>
 
     <main class="flex-1 px-lg pt-lg pb-xl lg:px-xl lg:py-2xl lg:max-w-6xl lg:w-full lg:mx-auto flex flex-col gap-lg lg:gap-2xl">
+
+{% if show_code %}
+<div class="bg-amber-tint border border-amber rounded-md p-lg shadow-soft flex items-center justify-between gap-md" style="margin-bottom: 16px;">
+  <div>
+    <div class="font-label text-label-lg text-amber-text">{% trans "Your login code" %}</div>
+    <div class="text-body-sm text-on-surface-muted">{% trans "Save this 6-digit code to log in from other devices." %}</div>
+  </div>
+  <div style="display:flex; align-items:center; gap:12px;">
+    <span class="font-headline text-headline-lg tabular" style="letter-spacing: 2px;">{{ customer.login_code }}</span>
+    <form method="post" action="{% url 'portal:dismiss_code' %}" style="margin:0;">{% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-primary">{% trans "Got it" %}</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
 
       <!-- Page header -->
       <div class="flex flex-col gap-xs lg:gap-sm">

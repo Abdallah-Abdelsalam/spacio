@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% load i18n %}
+{% block page_title %}{% trans "Add expense" %}{% endblock %}
+{% block content %}
+<h2 style="margin:0 0 16px;">{% trans "Add expense" %}</h2>
+<form method="post" class="card" style="padding:24px; max-width:520px;">
+  {% csrf_token %}
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Category" %}</label>
+    <select name="category" class="form-control" required>
+      {% for val, label in categories %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Amount (EGP)" %}</label>
+    <input type="number" name="amount" step="0.01" min="0.01" class="form-control" required>
+  </div>
+  <div style="margin-bottom:16px;">
+    <label class="form-label">{% trans "Date" %}</label>
+    <input type="date" name="paid_on" value="{{ today }}" class="form-control" required>
+  </div>
+  <div style="margin-bottom:20px;">
+    <label class="form-label">{% trans "Description" %}</label>
+    <textarea name="description" class="form-control" rows="2"></textarea>
+  </div>
+  <button type="submit" class="btn btn-primary">{% trans "Save expense" %}</button>
+</form>
+{% endblock %}

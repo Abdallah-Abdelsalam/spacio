@@ -4,3 +4,11 @@ __pycache__/
 db.sqlite3
 .env
 staticfiles/
+
+.env
+cookies.txt
+db.sqlite3
+backups/
+media/
+staticfiles/
+*.bak.*

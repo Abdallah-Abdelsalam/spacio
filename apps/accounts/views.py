@@ -11,8 +11,8 @@ from apps.attendance.models import AttendanceSession
 from apps.rooms.models import Room
 from apps.customers.models import Customer, RoomRequest
 from apps.reservations.models import Reservation
-from apps.billing.models import Invoice
-from apps.market.models import MarketOrder, OrderLine
+from apps.billing.models import Invoice, Expense, CustomerSubscription
+from apps.market.models import MarketOrder, OrderLine, Ingredient
 
 
 def _daily_series_from_sessions(days: int = 30):
@@ -83,9 +83,58 @@ def dashboard_view(request):
     market_total = fulfilled.aggregate(total=Sum("total_amount"))["total"] or Decimal("0")
     market_today = fulfilled.filter(resolved_at__date=today).aggregate(total=Sum("total_amount"))["total"] or Decimal("0")
 
-    total_revenue = invoice_total + market_total
+    # Subscription revenue (paid upfront)
+    subscription_revenue = (
+        CustomerSubscription.objects
+        .filter(status__in=[CustomerSubscription.Status.ACTIVE, CustomerSubscription.Status.EXPIRED])
+        .aggregate(total=Sum("price_paid"))["total"]
+        or Decimal("0")
+    )
+    # Expenses
+    expenses_total = Expense.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0")
+    expenses_today = Expense.objects.filter(paid_on=timezone.localdate()).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+
+
+
+
+
+    total_revenue = invoice_total + market_total + subscription_revenue
+    profit = total_revenue - expenses_total
+
     today_revenue = invoice_today + market_today
 
+    # ---------- Monthly + today's profit ----------
+    from calendar import monthrange
+    today_d = timezone.localdate()
+    month_start = today_d.replace(day=1)
+    month_end   = today_d.replace(day=monthrange(today_d.year, today_d.month)[1])
+
+    # Monthly revenue: invoice total (created in month) + market total (fulfilled in month) + subscription (started in month)
+    month_invoices = Invoice.objects.filter(created_at__date__gte=month_start, created_at__date__lte=month_end)
+    monthly_invoice_total = month_invoices.aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+
+    month_market = MarketOrder.objects.filter(
+        status=MarketOrder.Status.FULFILLED,
+        resolved_at__date__gte=month_start,
+        resolved_at__date__lte=month_end,
+    )
+    monthly_market_total = month_market.aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+
+    monthly_subscription = CustomerSubscription.objects.filter(
+        status__in=[CustomerSubscription.Status.ACTIVE, CustomerSubscription.Status.EXPIRED],
+        start_date__gte=month_start,
+        start_date__lte=month_end,
+    ).aggregate(t=Sum("price_paid"))["t"] or Decimal("0")
+
+    monthly_revenue = monthly_invoice_total + monthly_market_total + monthly_subscription
+
+    monthly_expenses = Expense.objects.filter(
+        paid_on__gte=month_start, paid_on__lte=month_end
+    ).aggregate(t=Sum("amount"))["t"] or Decimal("0")
+
+    today_profit = today_revenue - expenses_today
+    monthly_profit = monthly_revenue - monthly_expenses
+    profit = total_revenue - expenses_total
     # ---------- Chart data ----------
     room_labels, room_values = _daily_series_from_sessions(30)
     market_labels, market_values = _daily_series_from_market(30)
@@ -127,13 +176,12 @@ def dashboard_view(request):
     pending_orders = (
         MarketOrder.objects
         .filter(status=MarketOrder.Status.PENDING)
-        .select_related("customer")
+        .select_related("customer", "session__room")
         .prefetch_related("lines__product")
         .order_by("-created_at")[:10]
     )
 
     # Low-stock ingredients for the dashboard alert.
-    from apps.market.models import Ingredient
     low_stock = Ingredient.objects.filter(
         is_active=True,
         stock_quantity__lte=models.F("reorder_threshold"),
@@ -141,7 +189,6 @@ def dashboard_view(request):
 
 
     # Subscription revenue (paid upfront at purchase)
-    from apps.billing.models import CustomerSubscription
     from decimal import Decimal as _D
     subscription_revenue = (
         CustomerSubscription.objects
@@ -152,7 +199,6 @@ def dashboard_view(request):
 
 
     # Today's revenue split by payment method
-    from apps.billing.models import Invoice as _Invoice
     today_paid = Invoice.objects.filter(
         paid_at__date=today,
         status=Invoice.Status.PAID,
@@ -179,6 +225,20 @@ def dashboard_view(request):
         "recent_sessions": AttendanceSession.objects.select_related("customer", "room").order_by("-check_in")[:8],
         "active_sessions": active_sessions.select_related("customer", "room"),
         "subscription_revenue": subscription_revenue,
+        "expenses_total": expenses_total,
+        "expenses_today": expenses_today,
+        "profit": profit,
+        "today_profit": today_profit,
+        "monthly_revenue": monthly_revenue,
+        "monthly_expenses": monthly_expenses,
+        "monthly_profit": monthly_profit,
+        "expenses_total": expenses_total,
+        "expenses_today": expenses_today,
+        "profit": profit,
+        "today_profit": today_profit,
+        "monthly_revenue": monthly_revenue,
+        "monthly_expenses": monthly_expenses,
+        "monthly_profit": monthly_profit,
         "cash_today": cash_today,
         "card_today": card_today,
         "other_today": other_today,
@@ -217,8 +277,6 @@ def worker_dashboard(request):
     No revenue analytics, no CRUD links.
     """
     from apps.customers.requests_models import RoomRequest
-    from apps.market.models import MarketOrder
-    from apps.attendance.models import AttendanceSession
 
     pending_requests = (
         RoomRequest.objects
@@ -229,7 +287,7 @@ def worker_dashboard(request):
     pending_orders = (
         MarketOrder.objects
         .filter(status=MarketOrder.Status.PENDING)
-        .select_related("customer")
+        .select_related("customer", "session__room")
         .prefetch_related("lines__product")
         .order_by("-created_at")[:10]
     )
