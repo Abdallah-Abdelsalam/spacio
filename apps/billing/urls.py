@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, subscription_views
+from . import views, subscription_views, expense_views
 
 app_name = "billing"
 
@@ -17,4 +17,7 @@ urlpatterns = [
     path("<int:pk>/", views.invoice_detail, name="detail"),
     path("<int:pk>/pay/", views.invoice_mark_paid, name="mark_paid"),
     path("<int:pk>/payment/", views.invoice_record_payment, name="record_payment"),
+    path("expenses/", expense_views.expense_list, name="expenses"),
+    path("expenses/new/", expense_views.expense_create, name="expense_create"),
+    path("expenses/<int:pk>/delete/", expense_views.expense_delete, name="expense_delete"),
 ]

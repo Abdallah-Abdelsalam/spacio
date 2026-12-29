@@ -51,9 +51,6 @@
               {% if w.is_active %}{% trans "Deactivate" %}{% else %}{% trans "Activate" %}{% endif %}
             </button>
           </form>
-          <form method="post" action="{% url 'accounts:worker_reset_password' w.pk %}" style="display:inline;">{% csrf_token %}
-            <button class="btn btn-sm btn-outline-primary">{% trans "Reset password" %}</button>
-          </form>
         </td>
       </tr>
     {% empty %}

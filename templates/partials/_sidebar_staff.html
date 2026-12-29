@@ -1,7 +1,7 @@
-{% load i18n %}
+{% load i18n static %}
 <aside class="spacio-sidebar">
   <div>
-    <div class="brand">Spacio<span>.</span></div>
+    <div class="brand" style="text-align:center; margin-bottom:16px;"><img src="{% static 'images/logo.svg' %}" alt="Spacio" style="height:32px; width:auto;"></div>
     <nav aria-label="Staff navigation">
       <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Dashboard" %}</span>
@@ -18,8 +18,14 @@
       <a href="{% url 'market:orders' %}" {% if request.resolver_match.namespace == 'market' and request.resolver_match.url_name == 'orders' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Market orders" %}</span>
       </a>
+      <a href="{% url 'market:staff_place_order' %}" {% if request.resolver_match.url_name == 'staff_place_order' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "New order" %}</span>
+      </a>
       <a href="{% url 'billing:list' %}" {% if request.resolver_match.namespace == 'billing' and request.resolver_match.url_name in 'list,detail,mark_paid,record_payment' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Invoices" %}</span>
+      </a>
+      <a href="{% url 'billing:expenses' %}" {% if request.resolver_match.url_name in 'expenses,expense_create' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Expenses" %}</span>
       </a>
 
       {% if user.is_admin_role or user.is_superuser %}
@@ -52,7 +58,7 @@
           <span>{% trans "Export CSV" %}</span>
         </a>
       {% endif %}
-    </nav>
+</nav>
   </div>
 
   <div class="sidebar-footer">

@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load i18n humanize %}
+{% block page_title %}{% trans "Expenses" %}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <div>
+    <h2 style="margin:0;">{% trans "Expenses" %}</h2>
+    <p class="muted" style="margin:4px 0 0;">{% trans "Track operational costs to calculate profit." %}</p>
+  </div>
+  <a href="{% url 'billing:expense_create' %}" class="btn btn-primary">{% trans "Add expense" %}</a>
+</div>
+
+<div class="card" style="overflow:hidden;">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{% trans "Date" %}</th><th>{% trans "Category" %}</th><th>{% trans "Description" %}</th>
+        <th class="text-end">{% trans "Amount (EGP)" %}</th><th class="text-end">{% trans "Actions" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for e in expenses %}
+      <tr>
+        <td class="tabular">{{ e.paid_on|date:"Y-m-d" }}</td>
+        <td><span class="badge bg-info text-dark">{{ e.get_category_display }}</span></td>
+        <td>{{ e.description|default:"—" }}</td>
+        <td class="text-end tabular">{{ e.amount|floatformat:2 }}</td>
+        <td class="text-end">
+          <form method="post" action="{% url 'billing:expense_delete' e.pk %}" style="display:inline;">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-danger">{% trans "Delete" %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="muted" style="text-align:center; padding:24px;">{% trans "No expenses recorded yet." %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

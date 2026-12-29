@@ -16,4 +16,5 @@ urlpatterns = [
     path("orders/", views.order_queue, name="orders"),
     path("orders/<int:pk>/fulfill/", views.order_fulfill, name="order_fulfill"),
     path("orders/<int:pk>/reject/", views.order_reject, name="order_reject"),
+    path("orders/new/", views.staff_place_order, name="staff_place_order"),
 ]

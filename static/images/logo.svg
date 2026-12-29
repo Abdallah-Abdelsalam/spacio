@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" fill="none">
+  <rect width="400" height="120" rx="16" fill="#0B1220"/>
+  <text x="200" y="78" font-family="Inter, system-ui, sans-serif" font-size="68" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="-2">SPACIO</text>
+  <path d="M0 78 Q 100 58, 200 74 T 400 62" stroke="#1F6FEB" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>

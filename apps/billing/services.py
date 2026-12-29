@@ -18,10 +18,19 @@ class SessionCost:
 
 
 def _ceil_hours(duration_minutes: int) -> int:
-    """Any started hour rounds up to the next full hour. Minimum 1."""
+    """Bill in whole hours with a 20-minute grace period per started hour.
+
+    Rules:
+      - 0 to 80 minutes  -> 1 hour  (60 min + 20 min grace)
+      - 81 to 140 minutes -> 2 hours
+      - 141 to 200 minutes -> 3 hours
+      - etc.
+    """
     if duration_minutes <= 0:
         return 1
-    return (duration_minutes + 59) // 60
+    if duration_minutes <= 80:
+        return 1
+    return 1 + ((duration_minutes - 80 + 59) // 60)
 
 
 def calculate_session_cost(

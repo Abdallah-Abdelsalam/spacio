@@ -1,4 +1,4 @@
-{% load humanize i18n %}
+{% load humanize i18n static %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
 <head>
@@ -82,9 +82,7 @@
   <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-sidebar-grad text-on-sidebar min-h-screen">
     <div class="flex flex-col">
       <div class="p-xl flex items-center justify-between border-b border-white/10">
-        <span class="font-headline text-headline-lg text-on-sidebar tracking-tight flex items-baseline">
-          Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5"></span>
-        </span>
+        <img src="{% static 'images/logo.svg' %}" alt="Spacio" style="height:32px; width:auto;">
         <form method="post" action="{% url 'set_language' %}" style="margin:0;">
           {% csrf_token %}
           {% get_current_language as CL %}
@@ -127,9 +125,7 @@
 
     <!-- MOBILE TOP BAR -->
     <header class="lg:hidden h-14 bg-navy-header text-on-sidebar px-lg flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
-      <span class="font-headline text-headline-md text-on-sidebar tracking-tight flex items-baseline">
-        Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5"></span>
-      </span>
+      <img src="{% static 'images/logo.svg' %}" alt="Spacio" style="height:32px; width:auto;">
       <div class="flex items-center gap-sm">
         <form method="post" action="{% url 'set_language' %}" style="margin:0;">
           {% csrf_token %}
@@ -159,11 +155,11 @@
       <!-- HERO -->
       <div class="flex flex-col gap-sm">
         <h1 class="font-display text-display-lg text-on-surface">{% trans "Request a room" %}</h1>
-        <p class="text-body-md text-on-surface-muted">{% trans "Compare spaces, preview your estimated total, and request in one tap." %}</p>
+        <p class="text-body-md text-on-surface-muted">{% trans "Pick the space you want. The desk will approve it and your timer starts right away." %}</p>
       </div>
 
       {% if rooms %}
-      <!-- FILTER CHIPS (no estimate at top — estimate is inside each card now) -->
+      <!-- FILTER CHIPS -->
       <div class="flex items-center gap-sm overflow-x-auto no-scrollbar pb-xs" role="group" aria-label="Filter by room size">
         <button type="button" onclick="filterRooms('all')" id="filter-all"
                 class="shrink-0 min-h-[36px] px-lg py-xs rounded-full text-label-sm font-label bg-sidebar text-on-sidebar transition-colors">
@@ -177,6 +173,11 @@
                 class="shrink-0 min-h-[36px] px-lg py-xs rounded-full text-label-sm font-label bg-surface border border-border text-on-surface-muted transition-colors">
           {% trans "Meetings (6+)" %}
         </button>
+
+        <button type="button" onclick="filterRooms('mid')" id="filter-mid"
+                class="shrink-0 min-h-[36px] px-lg py-xs rounded-full text-label-sm font-label bg-surface border border-border text-on-surface-muted transition-colors">
+          {% trans "Team (2–5)" %}
+        </button>
       </div>
 
       <!-- ROOM CARDS -->
@@ -189,8 +190,6 @@
           <article
             data-category="{{ cat }}"
             data-room="{{ r.name }}"
-            data-first="{{ r.first_hour_price|floatformat:0 }}"
-            data-extra="{{ r.additional_hour_price|floatformat:0 }}"
             class="room-card bg-surface border border-border rounded-md overflow-hidden shadow-soft flex flex-col">
 
             <!-- Banner -->
@@ -221,45 +220,20 @@
                 <h2 class="font-title text-title-lg text-on-surface">{{ r.name }}</h2>
               </div>
 
-              <!-- Duration estimator PER CARD -->
-              <div class="bg-canvas border border-border rounded p-md flex flex-col gap-sm">
-                <div class="flex items-center justify-between gap-sm">
-                  <span class="text-body-sm font-label text-on-surface flex items-center gap-xs shrink-0">
-                    <i data-lucide="calculator" class="w-4 h-4 text-primary-hover" aria-hidden="true"></i>
-                    <span>{% trans "Estimate" %}</span>
-                  </span>
-                  <div class="grid grid-cols-4 gap-xs bg-surface border border-border rounded-full p-xs flex-1" role="group" aria-label="Duration estimator">
-                    <button type="button" onclick="setHours(this, 1)" class="hr-btn py-xs rounded-full text-label-sm font-label text-on-surface-muted transition-colors">1h</button>
-                    <button type="button" onclick="setHours(this, 2)" class="hr-btn py-xs rounded-full text-label-sm font-label bg-primary text-on-primary transition-colors">2h</button>
-                    <button type="button" onclick="setHours(this, 3)" class="hr-btn py-xs rounded-full text-label-sm font-label text-on-surface-muted transition-colors">3h</button>
-                    <button type="button" onclick="setHours(this, 4)" class="hr-btn py-xs rounded-full text-label-sm font-label text-on-surface-muted transition-colors">4h</button>
-                  </div>
+              <!-- Price hint (no estimator — prices shown as info only) -->
+              <div class="bg-canvas border border-border rounded p-md flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-xs text-body-sm font-label text-on-surface">
+                  <i data-lucide="receipt" class="w-4 h-4 text-primary-hover" aria-hidden="true"></i>
+                  <span>{% trans "First hour" %}</span>
                 </div>
-
-                <div class="flex items-baseline justify-end gap-sm pt-sm border-t border-border">
-                  <div class="text-right">
-                    <div class="text-body-sm text-on-surface-muted">{% trans "Total" %} (<span class="est-hours">2 hrs</span>)</div>
-                    <div class="font-headline text-headline-md text-primary-hover tabular-nums est-total">—</div>
-                  </div>
+                <div class="text-body-md font-label text-primary-hover tabular-nums">
+                  {{ r.first_hour_price|floatformat:0 }} EGP
                 </div>
               </div>
 
-              <!-- FORM -->
+              <!-- FORM — one button, no fields -->
               <form method="post" action="{% url 'portal:request_room' r.pk %}" class="flex flex-col gap-md flex-1" style="margin:0;">
                 {% csrf_token %}
-                <input type="hidden" name="duration_minutes" class="duration-input" value="120">
-
-                <div>
-                  <button type="button" onclick="toggleNote(this)"
-                          class="min-h-[36px] inline-flex items-center gap-xs text-body-sm font-label text-primary-hover">
-                    <i data-lucide="message-square-plus" class="w-4 h-4" aria-hidden="true"></i>
-                    <span>{% trans "Add note for desk" %}</span>
-                  </button>
-                  <input type="text" name="note"
-                         placeholder="{% trans 'e.g. Need HDMI adapter or extra chair' %}"
-                         class="hidden mt-sm w-full min-h-[44px] rounded-sm border-border bg-canvas text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-primary">
-                </div>
-
                 <button type="submit"
                         class="w-full min-h-[48px] inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg transition-all active:scale-95 mt-auto">
                   <span>{% trans "Request this room" %}</span>
@@ -308,41 +282,14 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   if (typeof lucide !== 'undefined') lucide.createIcons();
-  document.querySelectorAll('.room-card').forEach(card => {
-    updateCardEstimate(card, 2);
-  });
 });
-
-function updateCardEstimate(card, hours) {
-  const first = Number(card.dataset.first);
-  const extra = Number(card.dataset.extra);
-  const total = first + Math.max(0, hours - 1) * extra;
-  const label = card.querySelector('.est-hours');
-  const totalEl = card.querySelector('.est-total');
-  const durField = card.querySelector('.duration-input');
-  if (label) label.textContent = hours === 1 ? '1 hr' : `${hours} hrs`;
-  if (totalEl) totalEl.textContent = `${total} EGP`;
-  if (durField) durField.value = hours * 60;
-}
-
-function setHours(btn, hours) {
-  const card = btn.closest('.room-card');
-  if (!card) return;
-  card.querySelectorAll('.hr-btn').forEach(b => {
-    b.classList.remove('bg-primary', 'text-on-primary');
-    b.classList.add('text-on-surface-muted');
-  });
-  btn.classList.remove('text-on-surface-muted');
-  btn.classList.add('bg-primary', 'text-on-primary');
-  updateCardEstimate(card, hours);
-}
 
 function filterRooms(cat) {
   document.querySelectorAll('.room-card').forEach(card => {
     const match = cat === 'all' || card.dataset.category === cat;
     card.classList.toggle('hidden', !match);
   });
-  ['all', 'solo', 'team'].forEach(k => {
+  ['all', 'solo', 'team', 'mid'].forEach(k => {
     const btn = document.getElementById('filter-' + k);
     if (!btn) return;
     const active = k === cat;
@@ -353,13 +300,6 @@ function filterRooms(cat) {
     btn.classList.toggle('border-border', !active);
     btn.classList.toggle('text-on-surface-muted', !active);
   });
-}
-
-function toggleNote(btn) {
-  const input = btn.nextElementSibling;
-  const isHidden = input.classList.contains('hidden');
-  input.classList.toggle('hidden', !isHidden);
-  if (isHidden) input.focus();
 }
 </script>
 <footer style="padding:24px 16px; text-align:center; font-size:11px; color:#64748B; letter-spacing:0.3px;">

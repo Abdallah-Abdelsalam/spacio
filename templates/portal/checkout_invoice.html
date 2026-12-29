@@ -1,0 +1,324 @@
+{% load static humanize i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{% trans "Your receipt" %} — Spacio.</title>
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+  globalThis.tailwind = globalThis.tailwind || {};
+  globalThis.tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          'primary': '#1F6FEB', 'primary-hover': '#1A5FD0', 'on-primary': '#FFFFFF',
+          'primary-tint': '#EFF6FF', 'violet': '#6D28D9',
+          'coral': '#FF6B6B', 'coral-tint': '#FFF1F2', 'coral-text': '#BE123C',
+          'amber': '#F59E0B', 'amber-tint': '#FFFBEB', 'amber-text': '#B45309',
+          'success': '#047857', 'on-success': '#FFFFFF', 'success-tint': '#ECFDF5', 'success-text': '#047857',
+          'danger': '#DC2626', 'on-danger': '#FFFFFF', 'danger-tint': '#FEF2F2', 'danger-text': '#B91C1C',
+          'canvas': '#FAFAF8', 'surface': '#FFFFFF', 'surface-hover': '#F5F5F2',
+          'on-surface': '#0B1220', 'on-surface-muted': '#64748B',
+          'sidebar': '#0B1220', 'sidebar-end': '#0F1A2E',
+          'on-sidebar': '#F8FAFC', 'on-sidebar-muted': '#94A3B8', 'border': '#E5E7EB',
+        },
+        borderRadius: { 'sm': '8px', 'DEFAULT': '12px', 'md': '16px', 'lg': '24px', 'full': '9999px' },
+        spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'lg': '16px', 'xl': '24px', '2xl': '32px', '3xl': '48px' },
+        fontSize: {
+          'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+          'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+          'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+          'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+          'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+          'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+          'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+          'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+          'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        },
+      },
+    },
+  };
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    .bg-navy-header { background: linear-gradient(135deg, #0B1220 0%, #0F1A2E 100%); }
+    .hero-navy-blue {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
+                        linear-gradient(145deg, #0B1220 0%, #152544 45%, #1F6FEB 100%);
+      background-size: 16px 16px, 100% 100%;
+    }
+    .shadow-soft { box-shadow: 0 4px 20px rgba(11, 18, 32, 0.06); }
+    .shadow-tabbar { box-shadow: 0 -6px 24px rgba(11, 18, 32, 0.08); }
+    .bg-sidebar-grad { background: linear-gradient(180deg, #0B1220 0%, #0F1A2E 100%); }
+    .nav-pill-active { background: linear-gradient(135deg, #1F6FEB 0%, #6D28D9 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 12px rgba(31,111,235,0.25); }
+    .strike { text-decoration: line-through; opacity: 0.55; }
+  </style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased pb-28 lg:pb-0 overflow-x-hidden">
+
+<div class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:justify-between bg-sidebar-grad text-on-sidebar min-h-screen">
+    <div class="flex flex-col">
+      <div class="p-xl flex items-center justify-between border-b border-white/10">
+        <span class="font-headline text-headline-lg text-on-sidebar tracking-tight flex items-baseline">
+          Spacio<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary ml-0.5"></span>
+        </span>
+      </div>
+      <nav class="flex flex-col gap-sm p-lg">
+        <a href="{% url 'portal:home' %}" class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 text-body-md font-label">
+          <i data-lucide="timer" class="w-5 h-5"></i><span>{% trans "My session" %}</span>
+        </a>
+        <a href="{% url 'portal:rooms' %}" class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 text-body-md font-label">
+          <i data-lucide="door-open" class="w-5 h-5"></i><span>{% trans "Request a room" %}</span>
+        </a>
+        <a href="{% url 'market_portal:shop' %}" class="flex items-center gap-md px-lg py-md rounded-full text-on-sidebar-muted hover:bg-white/10 text-body-md font-label">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i><span>{% trans "Market" %}</span>
+        </a>
+      </nav>
+    </div>
+    <div class="p-lg border-t border-white/10 flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-md min-w-0">
+        <div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-label-sm font-label text-on-primary shrink-0">
+          {{ customer_profile.full_name|slice:":2"|upper|default:"U" }}
+        </div>
+        <span class="text-body-md font-label text-on-sidebar truncate">{{ customer_profile.full_name|default:user.username }}</span>
+      </div>
+      <form method="post" action="{% url 'portal:logout' %}" style="margin:0;">{% csrf_token %}
+        <button type="submit" class="px-md py-xs rounded border border-white/20 hover:bg-white/10 text-body-sm font-label text-on-sidebar">
+          {% trans "Logout" %}
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MAIN COLUMN -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <main class="flex-1 px-lg pt-lg pb-xl lg:px-xl lg:py-2xl lg:max-w-4xl lg:w-full lg:mx-auto flex flex-col gap-lg">
+
+      <!-- Top header inside page -->
+      <div class="flex items-center justify-between gap-md flex-wrap">
+        <div>
+          <h1 class="font-display text-display-lg text-on-surface">{% trans "Your receipt" %}</h1>
+          <p class="text-body-md text-on-surface-muted mt-xs">{% trans "Thanks for visiting. Here is a summary of your session." %}</p>
+        </div>
+        <a href="{% url 'portal:home' %}"
+           class="inline-flex items-center gap-sm px-lg py-md rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>{% trans "Back to my session" %}</span>
+        </a>
+      </div>
+
+      <!-- Subscription banner -->
+      {% if invoice.covered_by_subscription %}
+      <div class="bg-success-tint border border-success rounded-md p-lg flex items-start gap-md">
+        <div class="w-10 h-10 rounded-full bg-success/15 flex items-center justify-center text-success-text shrink-0">
+          <i data-lucide="badge-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-title text-title-lg text-success-text">{% trans "Covered by your subscription" %}</div>
+          <p class="text-body-md text-on-surface-muted mt-xs">
+            {% blocktrans with pkg=invoice.covered_by_subscription.package.name %}
+            This session's room time was deducted from your active subscription <strong>{{ pkg }}</strong>.
+            {% endblocktrans %}
+          </p>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Invoice card -->
+      <div class="bg-surface border border-border rounded-md p-xl shadow-soft flex flex-col gap-lg">
+
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-on-surface">{% trans "Invoice" %} {{ invoice.number }}</h2>
+          <span class="text-body-sm text-on-surface-muted tabular-nums">{{ invoice.created_at|date:"Y-m-d H:i" }}</span>
+        </div>
+
+        <!-- Meta -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-md">
+          <div class="flex flex-col gap-xs">
+            <div class="text-body-sm text-on-surface-muted">{% trans "Customer" %}</div>
+            <div class="font-label text-label-lg text-on-surface">{{ invoice.customer.full_name }}</div>
+            <div class="text-body-sm text-on-surface-muted">{{ invoice.customer.phone }}</div>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <div class="text-body-sm text-on-surface-muted">{% trans "Room" %}</div>
+            <div class="font-label text-label-lg text-on-surface">{{ invoice.room.name }}</div>
+            <div class="text-body-sm text-on-surface-muted tabular-nums">
+              {{ invoice.check_in|date:"H:i" }} → {{ invoice.check_out|date:"H:i" }} · {{ invoice.duration_minutes }} {% trans "min" %}
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-border">
+
+        <!-- ROOM CHARGES -->
+        <div class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-lg text-on-surface">{% trans "Room charges" %}</h3>
+
+          <div class="flex items-center justify-between text-body-md">
+            <span class="text-on-surface-muted">{% trans "First hour" %}</span>
+            <span class="tabular-nums {% if invoice.covered_by_subscription %}strike{% endif %}">
+              {{ invoice.first_hour_charge|floatformat:2 }} EGP
+            </span>
+          </div>
+          <div class="flex items-center justify-between text-body-md">
+            <span class="text-on-surface-muted">{% trans "Additional hours" %}</span>
+            <span class="tabular-nums {% if invoice.covered_by_subscription %}strike{% endif %}">
+              {{ invoice.additional_charge|floatformat:2 }} EGP
+            </span>
+          </div>
+
+          {% if invoice.covered_by_subscription %}
+          <div class="flex items-center justify-between text-body-md pt-sm border-t border-border">
+            <span class="text-on-surface-muted">{% trans "Room subtotal" %}</span>
+            <span class="tabular-nums strike">{{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP</span>
+          </div>
+          <div class="flex items-center justify-between text-label-lg">
+            <span class="text-success-text">{% trans "Covered by subscription" %}</span>
+            <span class="tabular-nums text-success-text">− {{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP</span>
+          </div>
+          {% else %}
+          <div class="flex items-center justify-between text-label-lg pt-sm border-t border-border">
+            <span class="text-on-surface">{% trans "Room subtotal" %}</span>
+            <span class="tabular-nums">{{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- MARKET ITEMS -->
+        {% if invoice.market_orders.exists %}
+        <div class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-lg text-on-surface">{% trans "Market items" %}</h3>
+          <div class="border border-border rounded overflow-hidden">
+            <table class="w-full text-body-md">
+              <thead>
+                <tr class="bg-canvas">
+                  <th class="text-left px-md py-sm font-label text-label-sm text-on-surface-muted uppercase">{% trans "Item" %}</th>
+                  <th class="text-right px-md py-sm font-label text-label-sm text-on-surface-muted uppercase">{% trans "Qty" %}</th>
+                  <th class="text-right px-md py-sm font-label text-label-sm text-on-surface-muted uppercase">{% trans "Unit" %}</th>
+                  <th class="text-right px-md py-sm font-label text-label-sm text-on-surface-muted uppercase">{% trans "Total" %}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for o in invoice.market_orders.all %}
+                  {% for l in o.lines.all %}
+                  <tr class="border-t border-border">
+                    <td class="px-md py-sm">{{ l.product.name }}</td>
+                    <td class="px-md py-sm text-right tabular-nums">{{ l.quantity }}</td>
+                    <td class="px-md py-sm text-right tabular-nums">{{ l.unit_price|floatformat:2 }} EGP</td>
+                    <td class="px-md py-sm text-right tabular-nums">{{ l.line_total|floatformat:2 }} EGP</td>
+                  </tr>
+                  {% endfor %}
+                  {% if o.note %}
+                  <tr class="border-t border-border">
+                    <td colspan="4" class="px-md py-xs text-body-sm text-amber-text bg-amber-tint">
+                      <strong>{% trans "Note" %}:</strong> {{ o.note }}
+                    </td>
+                  </tr>
+                  {% endif %}
+                {% endfor %}
+                <tr class="border-t border-border">
+                  <td colspan="3" class="px-md py-sm text-right font-label text-label-lg">{% trans "Market subtotal" %}</td>
+                  <td class="px-md py-sm text-right font-label text-label-lg tabular-nums">{{ invoice.market_total|floatformat:2 }} EGP</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- TOTALS -->
+        <div class="bg-canvas rounded p-lg flex flex-col gap-sm">
+          {% if invoice.covered_by_subscription %}
+            <div class="flex justify-between text-body-md">
+              <span class="text-on-surface-muted">{% trans "Room charge" %}</span>
+              <span class="tabular-nums strike">{% if invoice.first_hour_charge or invoice.additional_charge %}{{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP{% else %}0.00 EGP{% endif %}</span>
+            </div>
+            <div class="flex justify-between text-body-md">
+              <span class="text-success-text">{% trans "Subscription credit" %}</span>
+              <span class="tabular-nums text-success-text">− {% if invoice.first_hour_charge or invoice.additional_charge %}{{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP{% else %}0.00 EGP{% endif %}</span>
+            </div>
+          {% else %}
+            <div class="flex justify-between text-body-md">
+              <span class="text-on-surface-muted">{% trans "Room charge" %}</span>
+              <span class="tabular-nums">{{ invoice.first_hour_charge|add:invoice.additional_charge|floatformat:2 }} EGP</span>
+            </div>
+          {% endif %}
+
+          {% if invoice.market_orders.exists %}
+          <div class="flex justify-between text-body-md">
+            <span class="text-on-surface-muted">{% trans "Market orders" %}</span>
+            <span class="tabular-nums">{{ invoice.market_total|floatformat:2 }} EGP</span>
+          </div>
+          {% endif %}
+
+          <div class="flex justify-between font-headline text-headline-lg text-on-surface border-t-2 border-border pt-md mt-sm">
+            <span>{% trans "Grand total" %}</span>
+            <span class="tabular-nums">{{ invoice.grand_total|floatformat:2 }} EGP</span>
+          </div>
+
+          <div class="flex justify-between text-body-md">
+            <span class="text-on-surface-muted">{% trans "Paid" %}</span>
+            <span class="tabular-nums">{{ invoice.paid_amount|floatformat:2 }} EGP</span>
+          </div>
+          <div class="flex justify-between text-body-md">
+            <span class="text-on-surface-muted">{% trans "Balance" %}</span>
+            <span class="tabular-nums {% if invoice.balance > 0 %}text-danger-text font-label{% endif %}">{{ invoice.balance|floatformat:2 }} EGP</span>
+          </div>
+        </div>
+
+        <!-- Status hint -->
+        <div class="p-md rounded bg-primary-tint text-body-md text-on-surface">
+          {% if invoice.status == 'paid' %}
+            ✅ {% trans "This invoice is marked as paid." %}
+          {% else %}
+            ℹ️ {% trans "Please settle at the desk if you haven't paid yet." %}
+          {% endif %}
+        </div>
+
+      </div>
+
+      <!-- Bottom CTA (mobile-friendly) -->
+      <a href="{% url 'portal:home' %}"
+         class="lg:hidden w-full min-h-[52px] inline-flex items-center justify-center gap-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-lg">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span>{% trans "Back to my session" %}</span>
+      </a>
+
+    </main>
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM TABS -->
+<nav aria-label="Bottom tabs" class="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-surface/95 backdrop-blur-md border-t border-border shadow-tabbar grid grid-cols-3 items-center z-30">
+  <a href="{% url 'portal:home' %}" class="flex flex-col items-center justify-center gap-xs text-primary-hover min-h-[44px]">
+    <i data-lucide="timer" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Session" %}</span>
+    <span class="w-4 h-1 rounded-full bg-primary"></span>
+  </a>
+  <a href="{% url 'portal:rooms' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="door-open" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Rooms" %}</span>
+  </a>
+  <a href="{% url 'market_portal:shop' %}" class="flex flex-col items-center justify-center gap-xs text-on-surface-muted min-h-[44px]">
+    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+    <span class="text-label-sm font-label">{% trans "Market" %}</span>
+  </a>
+</nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+});
+</script>
+</body>
+</html>

@@ -41,7 +41,7 @@ class RecurringBooking(models.Model):
     )
 
     time_of_day = models.TimeField()
-    duration_minutes = models.PositiveIntegerField(default=60)
+    duration_minutes = models.PositiveIntegerField(default=60, null=True, blank=True)
 
     # Custom pricing for this recurring group — overrides the room's default
     # first-hour and additional-hour prices when sessions are created.
@@ -100,7 +100,7 @@ class RoomRequest(models.Model):
 
     # Slot booking — the exact time the customer wants to occupy the room.
     requested_start = models.DateTimeField(null=True, blank=True)
-    duration_minutes = models.PositiveIntegerField(default=60)
+    duration_minutes = models.PositiveIntegerField(default=60, null=True, blank=True)
 
     admin_note = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -204,3 +204,27 @@ class RoomRequest(models.Model):
         self.admin_note = reason[:200]
         self.resolved_at = timezone.now()
         self.save(update_fields=["status", "admin_note", "resolved_at"])
+
+    def approve_immediate(self):
+        """Approve without scheduling — timer starts NOW at approval time.
+        Billing still uses real elapsed minutes at checkout."""
+        from apps.attendance.services import check_in_customer, CheckInError
+        from django.db import transaction
+
+        with transaction.atomic():
+            if self.status != self.Status.PENDING:
+                raise CheckInError("Request is not pending.")
+            if not self.room_id:
+                raise CheckInError("No room assigned.")
+
+            session = check_in_customer(self.customer, self.room_id)
+
+            # Try to link session → request; skip if the FK name differs
+            if hasattr(self, "session"):
+                self.session = session
+                self.status = self.Status.APPROVED
+                self.save(update_fields=["session", "status"])
+            else:
+                self.status = self.Status.APPROVED
+                self.save(update_fields=["status"])
+            return session

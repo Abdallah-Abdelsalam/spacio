@@ -12,7 +12,8 @@
       <a href="{% url 'market_portal:shop' %}" {% if request.resolver_match.namespace == 'market_portal' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Market" %}</span>
       </a>
-    </nav>
+    <li class="nav-item"><a class="nav-link" href="{% url 'market:staff_place_order' %}"><i class="bi bi-bag-plus"></i> New order</a></li>
+</nav>
   </div>
   <div class="sidebar-footer">
     <span class="muted">{{ customer_profile.full_name|default:user.username }}</span>

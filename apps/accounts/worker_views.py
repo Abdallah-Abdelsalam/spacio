@@ -124,19 +124,6 @@ def worker_toggle(request, pk):
     return redirect("accounts:workers")
 
 
-@login_required
-def worker_reset_password(request, pk):
-    _admin_required(request)
-    worker = get_object_or_404(User, pk=pk, role=User.Role.RECEPTIONIST)
-    if request.method == "POST":
-        new_password = get_random_string(10)
-        worker.set_password(new_password)
-        worker.save()
-        messages.success(
-            request,
-            _("New password for %(u)s: %(p)s — share now.") % {"u": worker.username, "p": new_password},
-        )
-    return redirect("accounts:workers")
 
 @login_required
 def worker_export_csv(request):

@@ -112,7 +112,15 @@ def portal_home(request):
         active.estimate_total = est.total
         active.elapsed = active.elapsed_minutes()
 
+    # If there's an unseen checkout invoice for this customer, show it now.
+    unseen = _unseen_checkout_invoice(customer)
+    if unseen:
+        return redirect("portal:checkout_invoice", pk=unseen.pk)
+
+
+    show_code = (not customer.code_shown) and bool(getattr(customer, "login_code", None))
     return render(request, "portal/home.html", {
+        "show_code": show_code,
         "customer": customer,
         "active": active,
         "pending_request": pending,
@@ -124,65 +132,35 @@ def portal_home(request):
 
 @login_required
 def portal_rooms(request):
-    from apps.rooms.hours import open_hour_for, close_hour_for
-    from apps.attendance.services import slot_is_available
-    from django.utils import timezone as tz
-    from datetime import datetime, timedelta
+    """Simplified room request page — no time picker.
 
+    Customer just picks a room and clicks 'Request'. The admin approves,
+    and the timer starts at approval time. Billing still uses real elapsed
+    minutes at checkout.
+    """
     customer = _require_customer(request)
     if not customer:
         return redirect("portal:login")
 
+    # One active or pending request at a time per customer
     if customer.active_session() or customer.room_requests.filter(
         status=RoomRequest.Status.PENDING
     ).exists():
         messages.info(request, _("You already have an active or pending room."))
         return redirect("portal:home")
 
-    rooms = Room.objects.filter(is_active=True, is_occupied=False).order_by("name")
+    # Newest rooms first (most recently created at the top)
+    rooms = (
+        Room.objects.filter(is_active=True, is_occupied=False)
+        .order_by("-created_at")
+    )
 
-    # For each room, build a list of 30-minute slots for today + tomorrow,
-    # filtered by working hours and by what's already booked.
-    now = tz.now()
-    today = now.date()
-    candidate_days = [today, today + timedelta(days=1)]
-
-    slots_by_room = {}
-    for room in rooms:
-        available = []
-        for day in candidate_days:
-            open_hour = open_hour_for(day)
-            close_hour = close_hour_for(day)
-            open_dt = tz.make_aware(
-                datetime.combine(day, datetime.min.time())
-            ) + timedelta(hours=open_hour)
-            close_dt = tz.make_aware(
-                datetime.combine(day, datetime.min.time())
-            ) + timedelta(hours=close_hour)
-
-            cursor = open_dt
-            while cursor + timedelta(minutes=30) <= close_dt:
-                if cursor >= now and slot_is_available(room.pk, cursor, 30):
-                    available.append({
-                        "iso": cursor.isoformat(),
-                        "label": cursor.strftime("%a %H:%M"),
-                    })
-                cursor += timedelta(minutes=30)
-        slots_by_room[room.pk] = available
-
-    return render(request, "portal/rooms.html", {
-        "rooms": rooms,
-        "slots_by_room": slots_by_room,
-    })
-
+    return render(request, "portal/rooms.html", {"rooms": rooms})
 
 @login_required
 def portal_request_room(request, room_id):
-    from apps.rooms.hours import slot_fits_working_hours
-    from apps.attendance.services import slot_is_available
-    from datetime import datetime
-    from django.utils import timezone as tz
-
+    """Customer requests a room — no time or duration. Admin approves,
+    and the timer starts. Admin checks out to end it."""
     customer = _require_customer(request)
     if not customer:
         return redirect("portal:login")
@@ -203,61 +181,12 @@ def portal_request_room(request, room_id):
         messages.error(request, _("You already have a pending request."))
         return redirect("portal:home")
 
-    # Parse the requested slot: start ISO datetime + duration minutes
-    from django.utils import timezone as tz
-    start_raw = request.POST.get("requested_start", "").strip()
-    if start_raw:
-        try:
-            start_dt = datetime.fromisoformat(start_raw)
-            if tz.is_naive(start_dt):
-                start_dt = tz.make_aware(start_dt)
-        except (ValueError, TypeError):
-            messages.error(request, _("Please pick a valid start time."))
-            return redirect("portal:rooms")
-    else:
-        start_dt = tz.now()
-
-    try:
-        duration = int(request.POST.get("duration_minutes", "60"))
-        if duration < 30 or duration > 12 * 60:
-            raise ValueError
-    except (ValueError, TypeError):
-        messages.error(request, _("Please pick a valid duration."))
-        return redirect("portal:rooms")
-
-    # Working hours check
-    if not slot_fits_working_hours(start_dt, duration):
-        messages.error(request, _("That time is outside our working hours."))
-        return redirect("portal:rooms")
-
-    # Overlap check
-    if not slot_is_available(room.pk, start_dt, duration):
-        messages.error(request, _("That time slot is already booked. Please pick another."))
-        return redirect("portal:rooms")
-
-    RoomRequest.objects.create(
-        customer=customer,
-        room=room,
-        requested_start=start_dt,
-        duration_minutes=duration,
-    )
-    messages.success(
-        request,
-        _("Slot request sent. The admin will confirm it shortly."),
-    )
-    return redirect("portal:home")
-
-    if customer.room_requests.filter(status=RoomRequest.Status.PENDING).exists():
-        messages.error(request, _("You already have a pending request."))
-        return redirect("portal:home")
-
     RoomRequest.objects.create(customer=customer, room=room)
     messages.success(
         request,
-        _("Request sent to the admin. Wait for approval — the timer will start once approved."),
+        _("Request sent. The timer will start as soon as the admin approves."),
     )
     return redirect("portal:home")
-
 
 @login_required
 def portal_cancel_request(request, request_id):
@@ -281,4 +210,67 @@ def portal_cancel_request(request, request_id):
 # ============================================================
 # Busy-times API — used by the room picker and the recurring form
 # ============================================================
+
+def _unseen_checkout_invoice(customer):
+    """Return the most-recent invoice for this customer's *last closed session*
+    if the customer hasn't seen it yet. Returns None otherwise.
+
+    "Unseen" = invoice.pk != customer.seen_checkout_invoice_id.
+    """
+    from apps.billing.models import Invoice
+    if not customer:
+        return None
+
+    # Latest invoice across all of this customer's closed sessions
+    inv = (
+        Invoice.objects
+        .filter(customer=customer, session__status="closed")
+        .order_by("-created_at")
+        .first()
+    )
+    if not inv:
+        return None
+    if customer.seen_checkout_invoice_id == inv.pk:
+        return None
+    return inv
+
+@login_required
+def portal_checkout_invoice(request, pk):
+    """One-time invoice view shown to the customer right after admin checkout.
+
+    Renders the same detail.html template as the admin view, but:
+      - hides the Mark-paid / Record-payment admin actions
+      - adds a prominent 'Back to my session' button at the top
+    Marks the invoice as seen when the customer clicks Back (or on any GET,
+    so reloading the page does not lose the state).
+    """
+    from apps.billing.models import Invoice
+
+    customer = _require_customer(request)
+    if not customer:
+        return redirect("portal:login")
+
+    invoice = get_object_or_404(Invoice.objects.select_related("customer", "room", "session"), pk=pk)
+    if invoice.customer_id != customer.pk:
+        # Don't leak other customers' invoices
+        return redirect("portal:home")
+
+    # Mark as seen NOW so that a refresh doesn't loop the customer back here.
+    if customer.seen_checkout_invoice_id != invoice.pk:
+        customer.seen_checkout_invoice_id = invoice.pk
+        customer.save(update_fields=["seen_checkout_invoice_id"])
+
+    return render(request, "portal/checkout_invoice.html", {
+        "invoice": invoice,
+        "customer": customer,
+    })
+
+@login_required
+def portal_dismiss_code(request):
+    """Marks code_shown=True so the login-code banner stops appearing."""
+    customer = _require_customer(request)
+    if customer and not customer.code_shown:
+        customer.code_shown = True
+        customer.save(update_fields=["code_shown"])
+    return redirect("portal:home")
 
