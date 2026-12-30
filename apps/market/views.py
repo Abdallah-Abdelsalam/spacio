@@ -183,11 +183,15 @@ def staff_place_order(request):
                 .order_by("-check_in")
                 .first()
             )
+            payment_method = (request.POST.get("payment_method") or "cash").strip().lower()
+            if payment_method not in {"cash", "card", "other"}:
+                payment_method = "cash"
             order = place_order(
                 customer,
                 [{"product_id": product.pk, "quantity": qty}],
                 note=note,
                 session=active_session,
+                payment_method=payment_method,
             )
             # Auto-fulfill immediately
             fulfill_order(order.pk)

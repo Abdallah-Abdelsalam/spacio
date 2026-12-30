@@ -18,7 +18,6 @@ WORKER_BLOCKED_PREFIXES = (
     "/market/products/",            # Product CRUD
     "/market/ingredients/",         # Ingredient management
     "/billing/packages/",           # Package CRUD
-    "/billing/subscriptions/",      # Subscription management
     "/admin/",                      # Django admin (superusers only — handled separately)
 )
 
@@ -40,9 +39,16 @@ class WorkerRestrictionsMiddleware:
                 path = request.path_info
                 for prefix in WORKER_BLOCKED_PREFIXES:
                     if path.startswith(prefix):
-                        messages.error(
-                            request,
-                            "You don't have access to that page. Please contact an administrator.",
-                        )
+                        # Don't use messages framework here — it may not be
+                        # active yet depending on MIDDLEWARE order.
+                        # Store the notice on the request; the dashboard can
+                        # show it later if needed.
+                        try:
+                            messages.error(
+                                request,
+                                "You don't have access to that page. Please contact an administrator.",
+                            )
+                        except Exception:
+                            pass  # Messages framework not ready — skip silently
                         return redirect(reverse("dashboard"))
         return self.get_response(request)

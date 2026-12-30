@@ -30,6 +30,132 @@
   </div>
 </div>
 
+<!-- Revenue (read-only) -->
+<section aria-label="Revenue overview" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Total revenue" %}</div>
+    <div class="kpi-value">{{ total_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Today's revenue" %}</div>
+    <div class="kpi-value">{{ today_revenue|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Total expenses" %}</div>
+    <div class="kpi-value">{{ expenses_total|floatformat:2 }}<span class="kpi-unit">EGP</span></div>
+  </div>
+  <div class="card kpi">
+    <div class="kpi-label">{% trans "Net profit" %}</div>
+    <div class="kpi-value {% if profit >= 0 %}is-success{% else %}is-danger{% endif %}">
+      {{ profit|floatformat:2 }}<span class="kpi-unit">EGP</span>
+    </div>
+  </div>
+</section>
+
+<section aria-label="Revenue by payment method" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "Room revenue" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Cash" %}</span><span class="tabular-nums">{{ room_cash_total|floatformat:2 }} EGP</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Card" %}</span><span class="tabular-nums">{{ room_card_total|floatformat:2 }} EGP</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Other" %}</span><span class="tabular-nums">{{ room_other_total|floatformat:2 }} EGP</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "Market revenue" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Cash" %}</span><span class="tabular-nums">{{ mkt_cash_total|floatformat:2 }} EGP</span> <span class="muted" style="font-size:11px;">({{ market_orders_cash_count }} {% trans "orders" %})</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Card" %}</span><span class="tabular-nums">{{ mkt_card_total|floatformat:2 }} EGP</span> <span class="muted" style="font-size:11px;">({{ market_orders_card_count }} {% trans "orders" %})</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Other" %}</span><span class="tabular-nums">{{ mkt_other_total|floatformat:2 }} EGP</span> <span class="muted" style="font-size:11px;">({{ market_orders_other_count }} {% trans "orders" %})</span></div>
+    </div>
+  </div>
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "All revenue by payment" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Cash" %}</span><span class="tabular-nums">{{ total_cash|floatformat:2 }} EGP</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Card" %}</span><span class="tabular-nums">{{ total_card|floatformat:2 }} EGP</span></div>
+      <div style="display:flex; justify-content:space-between;"><span class="muted">{% trans "Other" %}</span><span class="tabular-nums">{{ total_other|floatformat:2 }} EGP</span></div>
+    </div>
+  </div>
+</section>
+
+
+{# ---------- Per-room revenue (cash/card/other) ---------- #}
+<section class="card" style="padding:20px; margin-bottom:24px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+    <div>
+      <h3 style="margin:0;">{% trans "Room revenue — per room" %}</h3>
+      <p class="muted" style="margin:4px 0 0; font-size:12px;">{% trans "Cash / card / other split for each room" %}</p>
+    </div>
+  </div>
+  {% if w_per_room_split %}
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Room" %}</th>
+          <th class="text-end">{% trans "Cash" %}</th>
+          <th class="text-end">{% trans "Card" %}</th>
+          <th class="text-end">{% trans "Other" %}</th>
+          <th class="text-end">{% trans "Total" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room_name, splits in w_per_room_split.items %}
+        <tr>
+          <td><strong>{{ room_name }}</strong></td>
+          <td class="text-end tabular-nums">{{ splits.cash|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.card|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.other|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums fw-bold">{{ splits.cash|add:splits.card|add:splits.other|floatformat:2 }} EGP</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="text-align:center; padding:16px; margin:0;">{% trans "No room revenue yet." %}</p>
+  {% endif %}
+</section>
+
+{# ---------- Per-room market orders (cash/card/other) ---------- #}
+<section class="card" style="padding:20px; margin-bottom:24px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+    <div>
+      <h3 style="margin:0;">{% trans "Market revenue — per room" %}</h3>
+      <p class="muted" style="margin:4px 0 0; font-size:12px;">{% trans "Market orders grouped by the room the customer was in" %}</p>
+    </div>
+  </div>
+  {% if w_per_room_market %}
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Room" %}</th>
+          <th class="text-end">{% trans "Cash" %}</th>
+          <th class="text-end">{% trans "Card" %}</th>
+          <th class="text-end">{% trans "Other" %}</th>
+          <th class="text-end">{% trans "Total" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room_name, splits in w_per_room_market.items %}
+        <tr>
+          <td><strong>{{ room_name }}</strong></td>
+          <td class="text-end tabular-nums">{{ splits.cash|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.card|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.other|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums fw-bold">{{ splits.cash|add:splits.card|add:splits.other|floatformat:2 }} EGP</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="text-align:center; padding:16px; margin:0;">{% trans "No market revenue by room yet." %}</p>
+  {% endif %}
+</section>
+
 <!-- Pending room requests -->
 <div class="card" style="padding:20px; margin-bottom:24px;">
   <h3 style="margin:0 0 12px;">{% trans "Room requests waiting for approval" %}</h3>

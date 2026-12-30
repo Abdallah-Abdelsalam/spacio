@@ -91,50 +91,125 @@ def dashboard_view(request):
         or Decimal("0")
     )
     # Expenses
-    expenses_total = Expense.objects.aggregate(total=Sum("amount"))["total"] or Decimal("0")
-    expenses_today = Expense.objects.filter(paid_on=timezone.localdate()).aggregate(total=Sum("amount"))["total"] or Decimal("0")
 
 
 
 
 
     total_revenue = invoice_total + market_total + subscription_revenue
-    profit = total_revenue - expenses_total
 
-    today_revenue = invoice_today + market_today
 
-    # ---------- Monthly + today's profit ----------
-    from calendar import monthrange
-    today_d = timezone.localdate()
-    month_start = today_d.replace(day=1)
-    month_end   = today_d.replace(day=monthrange(today_d.year, today_d.month)[1])
+    # ---------- Revenue split: room / market × cash / card / other ----------
+    # Room money collected at checkout = invoice.total_amount − invoice.market_total.
+    # This is the actual money received for ROOM time only (excluding market items
+    # that are billed through the same invoice, which are counted separately in
+    # market revenue below — avoiding double counting).
+    #
+    # We do NOT use `first_hour_charge + additional_charge` because those fields
+    # record the room's "list value" even for subscription-covered sessions where
+    # the customer paid 0 (subscription covered the room, only market items were
+    # paid at checkout).
 
-    # Monthly revenue: invoice total (created in month) + market total (fulfilled in month) + subscription (started in month)
-    month_invoices = Invoice.objects.filter(created_at__date__gte=month_start, created_at__date__lte=month_end)
-    monthly_invoice_total = month_invoices.aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    room_money_cash  = Decimal("0")
+    room_money_card  = Decimal("0")
+    room_money_other = Decimal("0")
 
-    month_market = MarketOrder.objects.filter(
-        status=MarketOrder.Status.FULFILLED,
-        resolved_at__date__gte=month_start,
-        resolved_at__date__lte=month_end,
-    )
-    monthly_market_total = month_market.aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    today_room_cash  = Decimal("0")
+    today_room_card  = Decimal("0")
+    today_room_other = Decimal("0")
 
-    monthly_subscription = CustomerSubscription.objects.filter(
-        status__in=[CustomerSubscription.Status.ACTIVE, CustomerSubscription.Status.EXPIRED],
-        start_date__gte=month_start,
-        start_date__lte=month_end,
+    month_start_for_split = timezone.localdate().replace(day=1)
+    from calendar import monthrange as _mr
+    _today_for_split = timezone.localdate()
+    month_end_for_split = _today_for_split.replace(day=_mr(_today_for_split.year, _today_for_split.month)[1])
+    month_room_cash  = Decimal("0")
+    month_room_card  = Decimal("0")
+    month_room_other = Decimal("0")
+
+    for inv in Invoice.objects.all():
+        room_money = (inv.total_amount or 0) - (inv.market_total or 0)
+        method = inv.payment_method or "other"
+        is_today = inv.created_at and inv.created_at.date() == today
+        is_month = inv.created_at and month_start_for_split <= inv.created_at.date() <= month_end_for_split
+
+        if method == "cash":
+            room_money_cash += room_money
+            if is_today: today_room_cash += room_money
+            if is_month: month_room_cash += room_money
+        elif method == "card":
+            room_money_card += room_money
+            if is_today: today_room_card += room_money
+            if is_month: month_room_card += room_money
+        else:
+            room_money_other += room_money
+            if is_today: today_room_other += room_money
+            if is_month: month_room_other += room_money
+
+    # Market money by payment method (from MarketOrder.payment_method)
+    # Counted ONCE here — the market portion embedded in invoices is excluded
+    # from room_money above, so no double counting.
+    mkt_cash_total  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash").aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    mkt_card_total  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card").aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    mkt_other_total = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other").aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+
+    today_mkt_cash  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash", resolved_at__date=today).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    today_mkt_card  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card", resolved_at__date=today).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    today_mkt_other = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other", resolved_at__date=today).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+
+    month_mkt_cash  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash", resolved_at__date__gte=month_start_for_split, resolved_at__date__lte=month_end_for_split).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    month_mkt_card  = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card", resolved_at__date__gte=month_start_for_split, resolved_at__date__lte=month_end_for_split).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+    month_mkt_other = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other", resolved_at__date__gte=month_start_for_split, resolved_at__date__lte=month_end_for_split).aggregate(t=Sum("total_amount"))["t"] or Decimal("0")
+
+    # Subscription money (paid upfront at purchase; only count active/expired)
+    subscription_revenue = CustomerSubscription.objects.filter(
+        status__in=[CustomerSubscription.Status.ACTIVE, CustomerSubscription.Status.EXPIRED]
     ).aggregate(t=Sum("price_paid"))["t"] or Decimal("0")
 
-    monthly_revenue = monthly_invoice_total + monthly_market_total + monthly_subscription
+    # Correct totals — no double counting
+    room_cash_total  = room_money_cash
+    room_card_total  = room_money_card
+    room_other_total = room_money_other
 
+    total_cash  = room_money_cash  + mkt_cash_total
+    total_card  = room_money_card  + mkt_card_total
+    total_other = room_money_other + mkt_other_total
+
+    today_cash  = today_room_cash  + today_mkt_cash
+    today_card  = today_room_card  + today_mkt_card
+    today_other = today_room_other + today_mkt_other
+
+    total_revenue = total_cash + total_card + total_other + subscription_revenue
+    today_revenue = today_cash + today_card + today_other
+    monthly_revenue = (month_room_cash + month_room_card + month_room_other
+                       + month_mkt_cash + month_mkt_card + month_mkt_other)
+
+    # Per-room revenue with cash/card split
+    per_room_split = {}
+    for inv in Invoice.objects.select_related("room"):
+        room_name = inv.room.name
+        if room_name not in per_room_split:
+            per_room_split[room_name] = {"cash": Decimal("0"), "card": Decimal("0"), "other": Decimal("0")}
+        room_money = (inv.total_amount or 0) - (inv.market_total or 0)
+        method = inv.payment_method or "other"
+        if method not in per_room_split[room_name]:
+            method = "other"
+        per_room_split[room_name][method] += room_money
+
+    # ---------- Expenses + profit (today / monthly / all-time) ----------
+    # Expenses for today and this month
+    today_expenses_qs = Expense.objects.filter(paid_on=today)
     monthly_expenses = Expense.objects.filter(
-        paid_on__gte=month_start, paid_on__lte=month_end
+        paid_on__gte=month_start_for_split,
+        paid_on__lte=month_end_for_split,
     ).aggregate(t=Sum("amount"))["t"] or Decimal("0")
+    expenses_today = today_expenses_qs.aggregate(t=Sum("amount"))["t"] or Decimal("0")
+    expenses_total = Expense.objects.aggregate(t=Sum("amount"))["t"] or Decimal("0")
 
+    # Derived profit numbers (from the new "no double counting" totals above)
+    profit = total_revenue - expenses_total
     today_profit = today_revenue - expenses_today
     monthly_profit = monthly_revenue - monthly_expenses
-    profit = total_revenue - expenses_total
+
     # ---------- Chart data ----------
     room_labels, room_values = _daily_series_from_sessions(30)
     market_labels, market_values = _daily_series_from_market(30)
@@ -228,6 +303,28 @@ def dashboard_view(request):
         "expenses_total": expenses_total,
         "expenses_today": expenses_today,
         "profit": profit,
+        "room_cash_total": room_cash_total,
+        "room_card_total": room_card_total,
+        "room_other_total": room_other_total,
+        "mkt_cash_total": mkt_cash_total,
+        "mkt_card_total": mkt_card_total,
+        "mkt_other_total": mkt_other_total,
+        "market_orders_cash_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash").count(),
+        "market_orders_card_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card").count(),
+        "market_orders_other_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other").count(),
+        "total_cash": total_cash,
+        "total_card": total_card,
+        "total_other": total_other,
+        "today_room_cash": today_room_cash,
+        "today_room_card": today_room_card,
+        "today_room_other": today_room_other,
+        "today_mkt_cash": today_mkt_cash,
+        "today_mkt_card": today_mkt_card,
+        "today_mkt_other": today_mkt_other,
+        "today_cash": today_cash,
+        "today_card": today_card,
+        "today_other": today_other,
+        "per_room_split": per_room_split,
         "today_profit": today_profit,
         "monthly_revenue": monthly_revenue,
         "monthly_expenses": monthly_expenses,
@@ -235,6 +332,28 @@ def dashboard_view(request):
         "expenses_total": expenses_total,
         "expenses_today": expenses_today,
         "profit": profit,
+        "room_cash_total": room_cash_total,
+        "room_card_total": room_card_total,
+        "room_other_total": room_other_total,
+        "mkt_cash_total": mkt_cash_total,
+        "mkt_card_total": mkt_card_total,
+        "mkt_other_total": mkt_other_total,
+        "market_orders_cash_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash").count(),
+        "market_orders_card_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card").count(),
+        "market_orders_other_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other").count(),
+        "total_cash": total_cash,
+        "total_card": total_card,
+        "total_other": total_other,
+        "today_room_cash": today_room_cash,
+        "today_room_card": today_room_card,
+        "today_room_other": today_room_other,
+        "today_mkt_cash": today_mkt_cash,
+        "today_mkt_card": today_mkt_card,
+        "today_mkt_other": today_mkt_other,
+        "today_cash": today_cash,
+        "today_card": today_card,
+        "today_other": today_other,
+        "per_room_split": per_room_split,
         "today_profit": today_profit,
         "monthly_revenue": monthly_revenue,
         "monthly_expenses": monthly_expenses,
@@ -298,6 +417,41 @@ def worker_dashboard(request):
         .order_by("-check_in")
     )
 
+    # ---------- Revenue + expenses (read-only for workers) ----------
+    from apps.billing.models import Invoice as _Inv, Expense as _Exp, CustomerSubscription as _Sub
+    from decimal import Decimal as _D
+    from django.db.models import Sum as _Sum
+
+    _today = timezone.localdate()
+
+    def _room_sum_w(qs):
+        total = _D("0")
+        for inv in qs:
+            total += (inv.first_hour_charge or 0) + (inv.additional_charge or 0)
+        return total
+
+    w_room_cash = _room_sum_w(_Inv.objects.filter(payment_method=_Inv.Method.CASH))
+    w_room_card = _room_sum_w(_Inv.objects.filter(payment_method=_Inv.Method.CARD))
+    w_room_other = _room_sum_w(_Inv.objects.filter(payment_method=_Inv.Method.OTHER))
+
+    w_mkt_cash = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash").aggregate(t=_Sum("total_amount"))["t"] or _D("0")
+    w_mkt_card = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card").aggregate(t=_Sum("total_amount"))["t"] or _D("0")
+    w_mkt_other = MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other").aggregate(t=_Sum("total_amount"))["t"] or _D("0")
+
+    w_subscription_revenue = _Sub.objects.filter(status__in=[_Sub.Status.ACTIVE, _Sub.Status.EXPIRED]).aggregate(t=_Sum("price_paid"))["t"] or _D("0")
+    w_expenses_total = _Exp.objects.aggregate(t=_Sum("amount"))["t"] or _D("0")
+    w_expenses_today = _Exp.objects.filter(paid_on=_today).aggregate(t=_Sum("amount"))["t"] or _D("0")
+
+    w_total_revenue = w_room_cash + w_room_card + w_room_other + w_mkt_cash + w_mkt_card + w_mkt_other + w_subscription_revenue
+    w_today_revenue = (
+        _room_sum_w(_Inv.objects.filter(created_at__date=_today, payment_method=_Inv.Method.CASH))
+        + _room_sum_w(_Inv.objects.filter(created_at__date=_today, payment_method=_Inv.Method.CARD))
+        + _room_sum_w(_Inv.objects.filter(created_at__date=_today, payment_method=_Inv.Method.OTHER))
+        + (MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, resolved_at__date=_today).aggregate(t=_Sum("total_amount"))["t"] or _D("0"))
+    )
+    w_profit = w_total_revenue - w_expenses_total
+    w_today_profit = w_today_revenue - w_expenses_today
+
     return render(request, "worker_dashboard.html", {
         "pending_requests": pending_requests,
         "pending_orders": pending_orders,
@@ -305,4 +459,20 @@ def worker_dashboard(request):
         "pending_requests_count": RoomRequest.objects.filter(status=RoomRequest.Status.PENDING).count(),
         "pending_orders_count": MarketOrder.objects.filter(status=MarketOrder.Status.PENDING).count(),
         "active_sessions_count": active_sessions.count(),
+        "room_cash_total": w_room_cash,
+        "room_card_total": w_room_card,
+        "room_other_total": w_room_other,
+        "mkt_cash_total": w_mkt_cash,
+        "mkt_card_total": w_mkt_card,
+        "mkt_other_total": w_mkt_other,
+        "market_orders_cash_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="cash").count(),
+        "market_orders_card_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="card").count(),
+        "market_orders_other_count": MarketOrder.objects.filter(status=MarketOrder.Status.FULFILLED, payment_method="other").count(),
+        "subscription_revenue": w_subscription_revenue,
+        "total_revenue": w_total_revenue,
+        "today_revenue": w_today_revenue,
+        "expenses_total": w_expenses_total,
+        "expenses_today": w_expenses_today,
+        "profit": w_profit,
+        "today_profit": w_today_profit,
     })

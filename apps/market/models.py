@@ -138,22 +138,6 @@ class MarketOrder(models.Model):
         CANCELLED = "cancelled", "Cancelled by customer"
 
     reference = models.CharField(max_length=20, unique=True, editable=False)
-        # Link to the attendance session during which the order was placed (if any).
-    session = models.ForeignKey(
-        "attendance.AttendanceSession",
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name="market_orders",
-        help_text="The session during which this order was placed.",
-    )
-        # Link to the attendance session during which the order was placed (if any).
-    session = models.ForeignKey(
-        "attendance.AttendanceSession",
-        on_delete=models.SET_NULL,
-        null=True, blank=True,
-        related_name="market_orders",
-        help_text="The session during which this order was placed.",
-    )
     customer = models.ForeignKey(
         "customers.Customer", on_delete=models.PROTECT, related_name="market_orders"
     )
@@ -166,6 +150,19 @@ class MarketOrder(models.Model):
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
     note = models.CharField(max_length=200, blank=True)
     admin_note = models.CharField(max_length=200, blank=True)
+
+    class PaymentMethod(models.TextChoices):
+        CASH  = "cash",  "Cash"
+        CARD  = "card",  "Card"
+        OTHER = "other", "Other"
+
+    payment_method = models.CharField(
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.CASH,
+        blank=True,
+        help_text="How the customer paid for this order.",
+    )
 
     total_amount = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))
     total_cost = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("0"))

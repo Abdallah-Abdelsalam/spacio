@@ -28,6 +28,11 @@
         <span>{% trans "Expenses" %}</span>
       </a>
 
+            {# worker-visible #}
+      <a href="{% url 'billing:subscriptions' %}" {% if request.resolver_match.url_name in 'subscriptions,subscription_create' %}class="active" aria-current="page"{% endif %}>
+        <span>{% trans "Customer subscriptions" %}</span>
+      </a>
+
       {% if user.is_admin_role or user.is_superuser %}
         <hr style="border:none; border-top:1px solid var(--sidebar-hover); margin:8px 0;">
         <a href="{% url 'accounts:workers' %}" {% if request.resolver_match.url_name in 'workers,worker_create,worker_edit' %}class="active" aria-current="page"{% endif %}>
@@ -51,9 +56,7 @@
         <a href="{% url 'billing:packages' %}" {% if request.resolver_match.url_name in 'packages,package_create,package_edit' %}class="active" aria-current="page"{% endif %}>
           <span>{% trans "Subscription packages" %}</span>
         </a>
-        <a href="{% url 'billing:subscriptions' %}" {% if request.resolver_match.url_name in 'subscriptions,subscription_create,subscription_create_for_customer' %}class="active" aria-current="page"{% endif %}>
-          <span>{% trans "Customer subscriptions" %}</span>
-        </a>
+
         <a href="{% url 'billing:export' %}">
           <span>{% trans "Export CSV" %}</span>
         </a>

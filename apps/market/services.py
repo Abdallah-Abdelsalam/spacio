@@ -17,7 +17,7 @@ class MarketError(Exception):
 
 
 @transaction.atomic
-def place_order(customer, items, note: str = "", session=None) -> MarketOrder:
+def place_order(customer, items, note: str = "", session=None, payment_method="cash") -> MarketOrder:
     """
     items: [{"product_id": int, "quantity": int}, ...]
     Validates availability and snapshots prices.
@@ -34,7 +34,7 @@ def place_order(customer, items, note: str = "", session=None) -> MarketOrder:
         except Exception:
             session = None
 
-    order = MarketOrder.objects.create(customer=customer, note=note[:200], session=session)
+    order = MarketOrder.objects.create(customer=customer, note=note[:200], session=session, payment_method=payment_method)
 
     from .models import OrderLine
     for row in items:

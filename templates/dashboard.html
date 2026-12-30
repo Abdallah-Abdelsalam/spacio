@@ -251,6 +251,123 @@
 
 </section>
 
+
+{# ---------- Revenue split by payment method ---------- #}
+<section aria-label="Revenue by payment method" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:24px;">
+
+  <!-- Room revenue split -->
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "Room revenue by payment" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Cash" %}</span>
+        <span class="tabular-nums">{{ room_cash_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Card" %}</span>
+        <span class="tabular-nums">{{ room_card_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Other" %}</span>
+        <span class="tabular-nums">{{ room_other_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Total" %}</span>
+        <span class="tabular-nums">{{ room_cash_total|add:room_card_total|add:room_other_total|floatformat:2 }} EGP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Market revenue split -->
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "Market revenue by payment" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Cash" %}</span>
+        <span class="tabular-nums">{{ mkt_cash_total|floatformat:2 }} EGP</span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <span class="muted" style="font-size:12px;">{% trans "Cash orders" %}</span>
+          <span class="tabular-nums" style="font-size:12px;">{{ market_orders_cash_count }}</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Card" %}</span>
+        <span class="tabular-nums">{{ mkt_card_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Other" %}</span>
+        <span class="tabular-nums">{{ mkt_other_total|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Total" %}</span>
+        <span class="tabular-nums">{{ mkt_cash_total|add:mkt_card_total|add:mkt_other_total|floatformat:2 }} EGP</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combined totals -->
+  <div class="card" style="padding:20px;">
+    <div class="kpi-label" style="margin-bottom:10px;">{% trans "All revenue by payment" %}</div>
+    <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Cash (all sources)" %}</span>
+        <span class="tabular-nums">{{ total_cash|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Card (all sources)" %}</span>
+        <span class="tabular-nums">{{ total_card|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <span class="muted">{% trans "Other (all sources)" %}</span>
+        <span class="tabular-nums">{{ total_other|floatformat:2 }} EGP</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); padding-top:6px; font-weight:700;">
+        <span>{% trans "Grand total" %}</span>
+        <span class="tabular-nums">{{ total_cash|add:total_card|add:total_other|floatformat:2 }} EGP</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+{# ---------- Per-room revenue with payment split ---------- #}
+<section class="card" style="padding:24px; margin-bottom:24px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+    <div>
+      <h3 style="margin:0;">{% trans "Per-room revenue (cash / card / other)" %}</h3>
+      <p class="muted" style="margin:4px 0 0; font-size:12px;">{% trans "Room charges only, split by payment method" %}</p>
+    </div>
+  </div>
+  {% if per_room_split %}
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Room" %}</th>
+          <th class="text-end">{% trans "Cash" %}</th>
+          <th class="text-end">{% trans "Card" %}</th>
+          <th class="text-end">{% trans "Other" %}</th>
+          <th class="text-end">{% trans "Total" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for room_name, splits in per_room_split.items %}
+        <tr>
+          <td><strong>{{ room_name }}</strong></td>
+          <td class="text-end tabular-nums">{{ splits.cash|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.card|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums">{{ splits.other|floatformat:2 }} EGP</td>
+          <td class="text-end tabular-nums fw-bold">{{ splits.cash|add:splits.card|add:splits.other|floatformat:2 }} EGP</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted" style="text-align:center; padding:16px; margin:0;">{% trans "No room revenue yet." %}</p>
+  {% endif %}
+</section>
+
 {# ---------- Revenue over time ---------- #}
 <section class="card" style="margin-bottom:24px; padding:24px;">
   <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:16px;">

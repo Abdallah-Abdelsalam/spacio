@@ -10,7 +10,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.customers.models import Customer
 from .models import CustomerSubscription, SubscriptionPackage
-from apps.accounts.decorators import admin_required
+from apps.accounts.decorators import admin_required, staff_required
 
 
 def _staff(user):
@@ -88,7 +88,7 @@ def subscription_list(request):
 
 
 @login_required
-@admin_required
+@staff_required
 @user_passes_test(_staff)
 def subscription_create_for_customer(request, customer_id):
     customer = get_object_or_404(Customer, pk=customer_id)
@@ -140,7 +140,7 @@ def subscription_create_for_customer(request, customer_id):
 
 
 @login_required
-@admin_required
+@staff_required
 @user_passes_test(_staff)
 def subscription_cancel(request, pk):
     sub = get_object_or_404(CustomerSubscription, pk=pk)
@@ -151,7 +151,7 @@ def subscription_cancel(request, pk):
     return redirect("customers:detail", pk=sub.customer.pk)
 
 @login_required
-@admin_required
+@staff_required
 @user_passes_test(_staff)
 def subscription_create(request):
     """

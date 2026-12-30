@@ -5,12 +5,12 @@ from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from apps.accounts.decorators import admin_required
+from apps.accounts.decorators import staff_required
 from .models import Expense
 
 
 @login_required
-@admin_required
+@staff_required
 def expense_list(request):
     expenses = Expense.objects.all()
     total = expenses.aggregate(total=Sum("amount"))["total"] or Decimal("0")
@@ -18,7 +18,7 @@ def expense_list(request):
 
 
 @login_required
-@admin_required
+@staff_required
 def expense_create(request):
     if request.method == "POST":
         try:
@@ -43,7 +43,7 @@ def expense_create(request):
 
 
 @login_required
-@admin_required
+@staff_required
 def expense_delete(request, pk):
     expense = get_object_or_404(Expense, pk=pk)
     if request.method == "POST":

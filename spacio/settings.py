@@ -41,9 +41,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
-    "apps.accounts.middleware.WorkerRestrictionsMiddleware",
     "apps.customers.middleware.CustomerPortalMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.accounts.middleware.WorkerRestrictionsMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
