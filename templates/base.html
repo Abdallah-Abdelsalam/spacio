@@ -67,5 +67,191 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="{% static 'js/spacio.js' %}"></script>
 {% block scripts %}{% endblock %}
+
+{% if user.is_authenticated %}
+  {% if user.is_staff or user.is_superuser or user.role == 'receptionist' %}
+  <!-- Spacio live notifications (toast + polling) -->
+  <style>
+    #spacio-notif-stack {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+      max-width: 380px;
+    }
+    @media (max-width: 640px) {
+      #spacio-notif-stack {
+        bottom: 76px;
+        right: 12px;
+        left: 12px;
+        max-width: none;
+      }
+    }
+    .spacio-notif {
+      background: #1F6FEB;
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 30px rgba(11, 18, 32, 0.24);
+      font-size: 14px;
+      line-height: 1.35;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 200ms ease, transform 200ms ease;
+      position: relative;
+    }
+    .spacio-notif.is-visible { opacity: 1; transform: translateY(0); }
+    .spacio-notif.is-closing { opacity: 0; transform: translateY(12px); }
+    .spacio-notif__title {
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spacio-notif__body { color: #DBEAFE; margin-bottom: 10px; }
+    .spacio-notif__actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .spacio-notif__btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 0;
+      cursor: pointer;
+      transition: background 150ms ease;
+    }
+    .spacio-notif__btn:hover { background: rgba(255, 255, 255, 0.35); }
+    .spacio-notif__close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: transparent;
+      border: 0;
+      color: #FFFFFF;
+      opacity: 0.6;
+      font-size: 18px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .spacio-notif__close:hover { opacity: 1; }
+  </style>
+
+  <div id="spacio-notif-stack" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    if (window.__spacioNotifyInit) return;
+    window.__spacioNotifyInit = true;
+
+    const POLL_MS = 5000;
+    const API_URL = "{% url 'accounts:pending_counts_api' %}";
+    const ORDERS_URL = "{% url 'market:orders' %}";
+    const REQUESTS_URL = "{% url 'customers:requests' %}";
+
+    // Track what we've already notified about (to avoid duplicate toasts)
+    const notifiedOrderIds = new Set();
+    const notifiedRequestIds = new Set();
+
+    // First poll: silently remember current state (no toasts for existing items)
+    let firstRun = true;
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+
+    function showToast({ title, body, actions }) {
+      const stack = document.getElementById("spacio-notif-stack");
+      if (!stack) return;
+      const el = document.createElement("div");
+      el.className = "spacio-notif";
+      el.innerHTML = `
+        <button class="spacio-notif__close" aria-label="Dismiss">×</button>
+        <div class="spacio-notif__title">${escapeHtml(title)}</div>
+        <div class="spacio-notif__body">${body}</div>
+        <div class="spacio-notif__actions">
+          ${actions.map(a => `<a class="spacio-notif__btn" href="${a.href}">${escapeHtml(a.label)}</a>`).join("")}
+        </div>
+      `;
+      stack.appendChild(el);
+      requestAnimationFrame(() => el.classList.add("is-visible"));
+
+      const dismiss = () => {
+        el.classList.add("is-closing");
+        setTimeout(() => el.remove(), 250);
+      };
+      el.querySelector(".spacio-notif__close").addEventListener("click", dismiss);
+      // Auto-dismiss after 12s
+      setTimeout(() => { if (el.isConnected) dismiss(); }, 12000);
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch(API_URL, { credentials: "same-origin", headers: { "X-Requested-With": "fetch" } });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // --- Orders ---
+        (data.pending_orders || []).forEach(o => {
+          if (notifiedOrderIds.has(o.id)) return;
+          notifiedOrderIds.add(o.id);
+          if (firstRun) return; // don't toast for already-existing items on first load
+          showToast({
+            title: "🔔 New market order",
+            body: `<strong>${escapeHtml(o.customer)}</strong> · ${escapeHtml(o.items)} · <strong>${escapeHtml(o.total)} EGP</strong>${o.room ? `<br>Room: ${escapeHtml(o.room)}` : ""}`,
+            actions: [
+              { label: "Fulfill now →", href: ORDERS_URL },
+            ],
+          });
+        });
+
+        // --- Room requests ---
+        (data.pending_requests || []).forEach(r => {
+          if (notifiedRequestIds.has(r.id)) return;
+          notifiedRequestIds.add(r.id);
+          if (firstRun) return;
+          showToast({
+            title: "🔔 New room request",
+            body: `<strong>${escapeHtml(r.customer)}</strong> → ${escapeHtml(r.room)}`,
+            actions: [
+              { label: "Approve →", href: REQUESTS_URL },
+            ],
+          });
+        });
+
+        // Update sidebar badge counts if they exist in the DOM
+        document.querySelectorAll("[data-badge='pending_orders']").forEach(el => {
+          el.textContent = data.pending_orders_count || 0;
+          el.style.display = data.pending_orders_count > 0 ? "" : "none";
+        });
+        document.querySelectorAll("[data-badge='pending_requests']").forEach(el => {
+          el.textContent = data.pending_requests_count || 0;
+          el.style.display = data.pending_requests_count > 0 ? "" : "none";
+        });
+
+        firstRun = false;
+      } catch (e) {
+        // silent — don't spam console
+      }
+    }
+
+    poll();
+    setInterval(poll, POLL_MS);
+  })();
+  </script>
+  {% endif %}
+{% endif %}
+
 </body>
 </html>

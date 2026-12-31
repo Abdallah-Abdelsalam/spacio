@@ -475,4 +475,76 @@ def worker_dashboard(request):
         "expenses_today": w_expenses_today,
         "profit": w_profit,
         "today_profit": w_today_profit,
+        "total_cash": (w_room_cash + w_mkt_cash),
+        "total_card": (w_room_card + w_mkt_card),
+        "total_other": (w_room_other + w_mkt_other),
     })
+
+@login_required
+def pending_counts_api(request):
+    """JSON endpoint polled by staff pages (admin + worker) every ~5 seconds.
+    Returns pending order / request counts and the latest 3 pending items
+    so dashboards can show instant notifications + action buttons.
+    """
+    from django.http import JsonResponse
+
+    u = getattr(request, "user", None)
+    if not u or not u.is_authenticated:
+        return JsonResponse({"error": "auth required"}, status=403)
+    if not (u.is_superuser or u.is_staff or getattr(u, "role", None) in {"admin", "manager", "receptionist"}):
+        return JsonResponse({"error": "forbidden"}, status=403)
+
+    from apps.customers.models import RoomRequest
+    from apps.market.models import MarketOrder
+    from apps.attendance.models import AttendanceSession
+
+    # Latest 3 pending orders (newest first) with details for the toast
+    pending_orders_qs = (
+        MarketOrder.objects
+        .filter(status=MarketOrder.Status.PENDING)
+        .select_related("customer", "session__room")
+        .prefetch_related("lines__product")
+        .order_by("-created_at")[:3]
+    )
+    pending_orders_data = []
+    for o in pending_orders_qs:
+        items_str = ", ".join(f"{l.quantity}× {l.product.name}" for l in o.lines.all()) or "—"
+        room_name = ""
+        if o.session and o.session.room:
+            room_name = o.session.room.name
+        pending_orders_data.append({
+            "id": o.pk,
+            "customer": o.customer.full_name,
+            "phone": o.customer.phone,
+            "items": items_str,
+            "total": str(o.total_amount or 0),
+            "room": room_name,
+            "created_at": o.created_at.isoformat(),
+        })
+
+    # Latest 3 pending requests
+    pending_requests_qs = (
+        RoomRequest.objects
+        .filter(status=RoomRequest.Status.PENDING)
+        .select_related("customer", "room")
+        .order_by("-created_at")[:3]
+    )
+    pending_requests_data = []
+    for r in pending_requests_qs:
+        pending_requests_data.append({
+            "id": r.pk,
+            "customer": r.customer.full_name,
+            "phone": r.customer.phone,
+            "room": r.room.name if r.room else "",
+            "created_at": r.created_at.isoformat(),
+        })
+
+    return JsonResponse({
+        "pending_orders_count": MarketOrder.objects.filter(status=MarketOrder.Status.PENDING).count(),
+        "pending_requests_count": RoomRequest.objects.filter(status=RoomRequest.Status.PENDING).count(),
+        "active_sessions_count": AttendanceSession.objects.filter(status=AttendanceSession.Status.ACTIVE).count(),
+        "pending_orders": pending_orders_data,
+        "pending_requests": pending_requests_data,
+        "server_time": timezone.now().isoformat(),
+    })
+

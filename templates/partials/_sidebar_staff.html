@@ -14,9 +14,11 @@
       </a>
       <a href="{% url 'customers:requests' %}" {% if request.resolver_match.url_name == 'requests' and request.resolver_match.namespace == 'customers' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Room requests" %}</span>
+        <span data-badge="pending_requests" style="display:none; margin-left:auto; background:#DC2626; color:#FFFFFF; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; min-width:18px; text-align:center;">0</span>
       </a>
       <a href="{% url 'market:orders' %}" {% if request.resolver_match.namespace == 'market' and request.resolver_match.url_name == 'orders' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "Market orders" %}</span>
+        <span data-badge="pending_orders" style="display:none; margin-left:auto; background:#DC2626; color:#FFFFFF; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; min-width:18px; text-align:center;">0</span>
       </a>
       <a href="{% url 'market:staff_place_order' %}" {% if request.resolver_match.url_name == 'staff_place_order' %}class="active" aria-current="page"{% endif %}>
         <span>{% trans "New order" %}</span>

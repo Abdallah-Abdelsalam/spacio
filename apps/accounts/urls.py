@@ -2,6 +2,7 @@ from django.urls import path
 from django.contrib.auth import views as auth_views
 from .forms import SpacioLoginForm
 from . import worker_views
+from .views import pending_counts_api
 
 app_name = "accounts"
 
@@ -16,4 +17,5 @@ urlpatterns = [
         authentication_form=SpacioLoginForm,
     ), name="login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("api/pending-counts/", pending_counts_api, name="pending_counts_api"),
 ]
