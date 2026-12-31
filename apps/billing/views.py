@@ -12,12 +12,73 @@ from django.utils.translation import gettext_lazy as _
 
 @login_required
 def invoice_list(request):
-    qs = Invoice.objects.select_related("customer", "room").all()
-    status = request.GET.get("status")
+    from django.core.paginator import Paginator
+    from django.db.models import Q, Sum
+
+    qs = Invoice.objects.select_related("customer", "room", "session").order_by("-created_at")
+
+    # --- Status filter ---
+    status = (request.GET.get("status") or "").strip()
     if status:
         qs = qs.filter(status=status)
-    return render(request, "billing/list.html", {"invoices": qs})
 
+    # --- Payment method filter ---
+    method = (request.GET.get("method") or "").strip()
+    if method:
+        qs = qs.filter(payment_method=method)
+
+    # --- Customer search (name or phone) ---
+    customer_q = (request.GET.get("customer") or "").strip()
+    if customer_q:
+        qs = qs.filter(
+            Q(customer__full_name__icontains=customer_q)
+            | Q(customer__phone__icontains=customer_q)
+        )
+
+    # --- Date range ---
+    date_from = (request.GET.get("date_from") or "").strip()
+    date_to   = (request.GET.get("date_to") or "").strip()
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
+    # --- Totals for the filtered set ---
+    totals = qs.aggregate(
+        total=Sum("total_amount"),
+        paid=Sum("paid_amount"),
+    )
+    filtered_total = totals["total"] or 0
+    filtered_paid = totals["paid"] or 0
+    filtered_balance = filtered_total - filtered_paid
+
+    # --- Pagination (50 per page) ---
+    paginator = Paginator(qs, 50)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    # Preserve filters across pagination (build a query string without `page`)
+    params = request.GET.copy()
+    params.pop("page", None)
+    filter_qs = params.urlencode()
+
+    context = {
+        "invoices": page_obj,
+        "page_obj": page_obj,
+        "is_paginated": paginator.num_pages > 1,
+        "total_count": paginator.count,
+        "filtered_total": filtered_total,
+        "filtered_paid": filtered_paid,
+        "filtered_balance": filtered_balance,
+        "status_choices": Invoice.Status.choices,
+        "method_choices": Invoice.Method.choices,
+        "selected_status": status,
+        "selected_method": method,
+        "search_customer": customer_q,
+        "date_from": date_from,
+        "date_to": date_to,
+        "filter_qs": filter_qs,
+    }
+    return render(request, "billing/list.html", context)
 
 @login_required
 def invoice_detail(request, pk):
@@ -73,14 +134,53 @@ def invoice_record_payment(request, pk):
 
 @login_required
 def export_invoices_csv(request):
+    """Export invoices as CSV. Respects the same filters as invoice_list."""
+    import csv
+    from django.db.models import Q
+    from django.http import HttpResponse
+
+    qs = Invoice.objects.select_related("customer", "room").order_by("-created_at")
+
+    # Same filters as invoice_list
+    status = (request.GET.get("status") or "").strip()
+    if status:
+        qs = qs.filter(status=status)
+
+    method = (request.GET.get("method") or "").strip()
+    if method:
+        qs = qs.filter(payment_method=method)
+
+    customer_q = (request.GET.get("customer") or "").strip()
+    if customer_q:
+        qs = qs.filter(
+            Q(customer__full_name__icontains=customer_q)
+            | Q(customer__phone__icontains=customer_q)
+        )
+
+    date_from = (request.GET.get("date_from") or "").strip()
+    date_to = (request.GET.get("date_to") or "").strip()
+    if date_from:
+        qs = qs.filter(created_at__date__gte=date_from)
+    if date_to:
+        qs = qs.filter(created_at__date__lte=date_to)
+
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = 'attachment; filename="spacio-invoices.csv"'
     writer = csv.writer(response)
-    writer.writerow(["Number", "Customer", "Room", "Check-in", "Check-out",
+    writer.writerow(["Number", "Customer", "Phone", "Room", "Check-in", "Check-out",
                      "Minutes", "Total (EGP)", "Paid", "Status", "Method"])
-    for inv in Invoice.objects.select_related("customer", "room"):
-        writer.writerow([inv.number, inv.customer.full_name, inv.room.name,
-                         inv.check_in.isoformat(), inv.check_out.isoformat(),
-                         inv.duration_minutes, inv.total_amount, inv.paid_amount,
-                         inv.get_status_display(), inv.payment_method])
+    for inv in qs:
+        writer.writerow([
+            inv.number,
+            inv.customer.full_name,
+            inv.customer.phone,
+            inv.room.name,
+            inv.check_in.isoformat(),
+            inv.check_out.isoformat(),
+            inv.duration_minutes,
+            inv.total_amount,
+            inv.paid_amount,
+            inv.get_status_display(),
+            inv.get_payment_method_display() if inv.payment_method else "",
+        ])
     return response

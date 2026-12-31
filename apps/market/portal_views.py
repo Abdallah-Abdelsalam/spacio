@@ -15,18 +15,26 @@ def _customer(request):
 
 @login_required
 def shop(request):
+    from django.db.models import Q
     customer = _customer(request)
     if not customer:
         return redirect("portal:login")
 
+    q = (request.GET.get("q") or "").strip()
+
     products = Product.objects.filter(is_active=True, stock_qty__gt=0).order_by("name")
+    if q:
+        products = products.filter(
+            Q(name__icontains=q) | Q(description__icontains=q)
+        )
+
     my_pending = customer.market_orders.filter(status=MarketOrder.Status.PENDING)
     return render(request, "market/shop.html", {
         "products": products,
         "my_pending": my_pending,
         "customer": customer,
+        "q": q,
     })
-
 
 @login_required
 @require_POST

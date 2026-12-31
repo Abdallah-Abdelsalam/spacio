@@ -12,7 +12,7 @@ from django.views.i18n import set_language
 urlpatterns = [
     path("i18n/setlang/", set_language, name="set_language"),
     path("admin/", admin.site.urls),
-    path("", RedirectView.as_view(pattern_name="dashboard", permanent=False)),
+    path("", RedirectView.as_view(pattern_name="portal:login", permanent=False)),
     path("dashboard/", dashboard_view, name="dashboard"),
     path("accounts/", include("apps.accounts.urls", namespace="accounts")),
     path("portal/", include("apps.customers.portal_urls", namespace="portal")),

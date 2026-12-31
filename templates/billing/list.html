@@ -1,42 +1,162 @@
 {% extends "base.html" %}
 {% load humanize i18n %}
-{% block page_title %}Invoices{% endblock %}
+{% block page_title %}{% trans "Invoices" %}{% endblock %}
 {% block content %}
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-  <h2 style="margin:0;">{% trans "Invoices" %}</h2>
-  <a href="{% url 'billing:export' %}" class="btn btn-outline-secondary">{% trans "Export CSV" %}</a>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;">
+  <div>
+    <h2 style="margin:0;">{% trans "Invoices" %}</h2>
+    <p class="muted" style="margin:4px 0 0; font-size:13px;">
+      {% trans "Filter by status, payment method, customer, or date range." %}
+    </p>
+  </div>
+  <a href="{% url 'billing:export' %}{% if filter_qs %}?{{ filter_qs }}{% endif %}" class="btn btn-outline-secondary">
+    {% trans "Export CSV" %}
+  </a>
 </div>
-<form method="get" style="display:flex; gap:8px; margin-bottom:16px;">
-  <select name="status" class="form-select" style="max-width:200px;">
-    <option value="">All statuses</option>
-    <option value="unpaid" {% if request.GET.status == 'unpaid' %}selected{% endif %}>Unpaid</option>
-    <option value="partial" {% if request.GET.status == 'partial' %}selected{% endif %}>Partial</option>
-    <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>{% trans "Paid" %}</option>
-  </select>
-  <button class="btn btn-outline-secondary">{% trans "Filter" %}</button>
+
+{# ---------- FILTER BAR ---------- #}
+<form method="get" class="card" style="padding:16px; margin-bottom:16px;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; align-items:end;">
+
+    {# Customer search #}
+    <div>
+      <label class="form-label" style="font-size:12px;">{% trans "Customer" %}</label>
+      <input type="search" name="customer" value="{{ search_customer }}"
+             class="form-control" placeholder="{% trans 'Name or phone…' %}">
+    </div>
+
+    {# Status #}
+    <div>
+      <label class="form-label" style="font-size:12px;">{% trans "Status" %}</label>
+      <select name="status" class="form-select">
+        <option value="">{% trans "All statuses" %}</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {# Payment method #}
+    <div>
+      <label class="form-label" style="font-size:12px;">{% trans "Payment method" %}</label>
+      <select name="method" class="form-select">
+        <option value="">{% trans "All methods" %}</option>
+        {% for value, label in method_choices %}
+          <option value="{{ value }}" {% if selected_method == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    {# Date from #}
+    <div>
+      <label class="form-label" style="font-size:12px;">{% trans "From" %}</label>
+      <input type="date" name="date_from" value="{{ date_from }}" class="form-control">
+    </div>
+
+    {# Date to #}
+    <div>
+      <label class="form-label" style="font-size:12px;">{% trans "To" %}</label>
+      <input type="date" name="date_to" value="{{ date_to }}" class="form-control">
+    </div>
+
+    {# Actions #}
+    <div style="display:flex; gap:8px;">
+      <button type="submit" class="btn btn-primary">{% trans "Apply" %}</button>
+      <a href="{% url 'billing:list' %}" class="btn btn-outline-secondary">{% trans "Reset" %}</a>
+    </div>
+
+  </div>
 </form>
-<div class="card" style="overflow:hidden;">
-  <table class="table">
-    <thead><tr><th>{% trans "Number" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Room" %}</th><th>{% trans "Total" %}</th><th>{% trans "Paid" %}</th><th class="text-end">{% trans "Status" %}</th><th></th></tr></thead>
-    <tbody>
-    {% for inv in invoices %}
-      <tr>
-        <td class="tabular">{{ inv.number }}</td>
-        <td><strong>{{ inv.customer.full_name }}</strong></td>
-        <td class="muted">{{ inv.room.name }}</td>
-        <td class="tabular">{{ inv.total_amount|floatformat:2 }} EGP</td>
-        <td class="tabular">{{ inv.paid_amount|floatformat:2 }} EGP</td>
-        <td class="text-end">
-          {% if inv.status == 'paid' %}<span class="badge bg-success">{% trans "Paid" %}</span>
-          {% elif inv.status == 'partial' %}<span class="badge bg-warning">Partial</span>
-          {% else %}<span class="badge bg-danger">Unpaid</span>{% endif %}
-        </td>
-        <td class="text-end"><a href="{% url 'billing:detail' inv.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "View" %}</a></td>
-      </tr>
-    {% empty %}
-      <tr><td colspan="7" class="muted" style="text-align:center; padding:32px;">{% trans "No invoices yet." %}</td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
+
+{# ---------- SUMMARY STRIP ---------- #}
+<div class="card" style="padding:16px; margin-bottom:16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px;">
+  <div>
+    <div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">{% trans "Invoices" %}</div>
+    <div style="font-size:20px; font-weight:700;">{{ total_count }}</div>
+  </div>
+  <div>
+    <div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">{% trans "Total" %}</div>
+    <div style="font-size:20px; font-weight:700; font-variant-numeric:tabular-nums;">{{ filtered_total|floatformat:2 }} EGP</div>
+  </div>
+  <div>
+    <div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">{% trans "Paid" %}</div>
+    <div style="font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--success-text);">{{ filtered_paid|floatformat:2 }} EGP</div>
+  </div>
+  <div>
+    <div class="muted" style="font-size:11px; text-transform:uppercase; letter-spacing:0.4px;">{% trans "Balance due" %}</div>
+    <div style="font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; {% if filtered_balance > 0 %}color:var(--danger-text);{% endif %}">
+      {{ filtered_balance|floatformat:2 }} EGP
+    </div>
+  </div>
 </div>
+
+{# ---------- TABLE ---------- #}
+<div class="card" style="overflow:hidden;">
+  <div style="overflow-x:auto;">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Number" %}</th>
+          <th>{% trans "Customer" %}</th>
+          <th>{% trans "Room" %}</th>
+          <th>{% trans "Date" %}</th>
+          <th class="text-end">{% trans "Total" %}</th>
+          <th class="text-end">{% trans "Paid" %}</th>
+          <th>{% trans "Method" %}</th>
+          <th class="text-end">{% trans "Status" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for inv in invoices %}
+        <tr>
+          <td class="tabular">{{ inv.number }}</td>
+          <td>
+            <strong>{{ inv.customer.full_name }}</strong>
+            <div class="muted" style="font-size:11px;">{{ inv.customer.phone }}</div>
+          </td>
+          <td class="muted">{{ inv.room.name }}</td>
+          <td class="muted tabular">{{ inv.created_at|date:"Y-m-d H:i" }}</td>
+          <td class="text-end tabular">{{ inv.total_amount|floatformat:2 }} EGP</td>
+          <td class="text-end tabular">{{ inv.paid_amount|floatformat:2 }} EGP</td>
+          <td class="muted" style="font-size:12px;">
+            {% if inv.payment_method %}{{ inv.get_payment_method_display }}{% else %}—{% endif %}
+          </td>
+          <td class="text-end">
+            {% if inv.status == 'paid' %}<span class="badge bg-success">{% trans "Paid" %}</span>
+            {% elif inv.status == 'partial' %}<span class="badge bg-warning">{% trans "Partial" %}</span>
+            {% else %}<span class="badge bg-danger">{% trans "Unpaid" %}</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'billing:detail' inv.pk %}" class="btn btn-sm btn-outline-secondary">{% trans "View" %}</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="9" class="muted" style="text-align:center; padding:32px;">
+          {% trans "No invoices match these filters." %}
+        </td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---------- PAGINATION ---------- #}
+{% if is_paginated %}
+<div style="display:flex; justify-content:center; align-items:center; gap:8px; margin-top:16px; flex-wrap:wrap;">
+  {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}{% if filter_qs %}&{{ filter_qs }}{% endif %}"
+       class="btn btn-sm btn-outline-secondary">← {% trans "Previous" %}</a>
+  {% endif %}
+  <span class="muted" style="font-size:13px;">
+    {% trans "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+  </span>
+  {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}{% if filter_qs %}&{{ filter_qs }}{% endif %}"
+       class="btn btn-sm btn-outline-secondary">{% trans "Next" %} →</a>
+  {% endif %}
+</div>
+{% endif %}
+
 {% endblock %}
